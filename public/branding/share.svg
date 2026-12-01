@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" stroke="#1b2a3d" fill="none"/></pattern></defs>
+  <rect width="1200" height="630" fill="#0a1220"/><path d="M686 0h514v630H686z" fill="url(#grid)"/>
+  <path d="M93 111h52v52H93z" fill="#192535" stroke="#625039"/><path d="M106 136a7 7 0 0 1 6-9 8 8 0 0 1 15 2 5 5 0 0 1 5 7m-24 9h22m-11-12v12" fill="none" stroke="#ffad50" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="166" y="148" fill="#f2f6fb" font-family="sans-serif" font-size="37" font-weight="700">CloudLab</text>
+  <g font-family="sans-serif" font-weight="700" font-size="78"><text x="88" y="300" fill="#f2f6fb">Build locally.</text><text x="88" y="392" fill="#ffad50">Think cloud.</text></g>
+  <text x="93" y="482" fill="#aab9cb" font-family="sans-serif" font-size="29">Local Cloud Infrastructure Engineering</text>
+  <g stroke-width="2" fill="#111e30"><path d="M761 167h344v115H761z" stroke="#aa7845"/><path d="M759 364h164v92H759zM941 364h164v92H941z" stroke="#53759a"/></g>
+  <g fill="none" stroke="#7da4cf" stroke-width="2"><path d="M930 282v43h-90v39m90-39h93v39"/><path d="M783 197h47m-47 20h99m-99 20h65m-65 20h87m23-30h177m-177 20h146"/></g>
+  <g fill="#bdcde0" font-family="monospace" font-size="19"><text x="792" y="420">COMPUTE</text><text x="970" y="420">NETWORK</text></g>
+</svg>

@@ -1,0 +1,40 @@
+---
+import { infrastructureArchitecture as copy } from '../content/infrastructure-architecture';
+import { infrastructureDiagrams, type InfrastructureDiagramKind } from '../content/infrastructure-diagrams';
+import type { Locale } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props { kind: InfrastructureDiagramKind; locale: Locale; }
+const { kind, locale } = Astro.props;
+const { labels, wide, compact } = infrastructureDiagrams[kind];
+const alt = { 'image-flow': copy.machine.alt, 'provisioning-flow': copy.provisioning.alt, 'linux-flow': copy.linux.alt }[kind][locale];
+const stageIcons = {
+  'image-flow': ['disc', 'layers', 'braces', 'disk', 'cpu', 'terminal', 'server'],
+  'provisioning-flow': ['layers', 'cpu', 'server'],
+  'linux-flow': ['boxes', 'route', 'network', 'waypoints', 'server', 'shield', 'globe'],
+} as const;
+---
+{([['wide', wide], ['compact', compact]] as const).map(([size, layout]) => {
+  const marker = `${kind}-${size}-arrow`;
+  return <svg class={`diagram engine-diagram engine-diagram-${size}`} viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={alt}>
+    <defs>
+      <marker id={marker} viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l5 3-5 3" fill="none" stroke="currentColor" /></marker>
+      {kind === 'linux-flow' && <marker id={`${marker}-pending`} viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="pending-arrow" d="M1 1l5 3-5 3" fill="none" /></marker>}
+    </defs>
+    {layout.wires.map(([d, dashed]) => <path class:list={['wire', dashed && 'wire-dashed']} d={d} marker-end={`url(#${marker}${dashed ? '-pending' : ''})`} />)}
+    {layout.points.map(([x, y], index) => {
+      const [title, note] = labels[index];
+      const stacked = kind === 'image-flow' && size === 'wide';
+      const textCenter = x + layout.cardWidth / 2 + (stacked ? 0 : 12);
+      const textTop = y + layout.cardHeight / 2 + (stacked ? 10 : 0);
+      const iconX = stacked ? textCenter - 8 : x + 11;
+      const iconY = stacked ? y + 10 : y + (layout.cardHeight - 16) / 2;
+      return <g class:list={[index === 0 && 'node-accent']}>
+        <rect class="node" x={x} y={y} width={layout.cardWidth} height={layout.cardHeight} rx="8" />
+        <g class="diagram-stage-icon" transform={`translate(${iconX} ${iconY})`}><Icon name={stageIcons[kind][index]} size={16} /></g>
+        <text x={textCenter} y={textTop - 3} text-anchor="middle">{title[locale]}</text>
+        <text class="diagram-meta" x={textCenter} y={textTop + 15} text-anchor="middle">{note[locale]}</text>
+      </g>;
+    })}
+  </svg>;
+})}

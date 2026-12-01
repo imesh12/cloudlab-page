@@ -1,0 +1,19 @@
+@theme {
+  --color-base: #0a1220;
+  --color-surface: #101b2b;
+  --color-raised: #152338;
+  --color-line: #28384c;
+  --color-ink: #f0f4fa;
+  --color-muted: #aab8cb;
+  --color-accent: #ffad50;
+  --color-cool: #8ebfff;
+  --font-sans: "Inter", "Segoe UI", "Noto Sans JP", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --header-height: 70px;
+  --page-width: 1330px;
+  --radius: 12px;
+}

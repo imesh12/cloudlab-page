@@ -1,0 +1,30 @@
+---
+import { existsSync } from 'node:fs';
+import { screenshots } from '../content/showcase';
+import { ui } from '../content/project';
+import { urlFor, type Locale } from '../i18n';
+import Icon from './Icon.astro';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+---
+<div class="showcase-grid">
+  {screenshots.map((shot) => {
+    const exists = shot.available && existsSync(`public/screenshots/${shot.filename}`);
+    const alt = shot.alt?.[locale] ?? shot.description[locale];
+    return <figure class="showcase-card" id={shot.id}>
+      {exists && <a class="screenshot-link" href={urlFor(`screenshots/${shot.filename}`)} data-screenshot data-title={shot.title[locale]}>
+        <img src={urlFor(`screenshots/${shot.filename}`)} alt={alt} loading="lazy" decoding="async" />
+        <span class="expand-icon"><Icon name="expand" size={18} /></span>
+      </a>}
+      <div class="shot-placeholder" hidden={exists}><Icon name="image" size={24} /><span>{ui.reserved[locale]}</span></div>
+      <figcaption><strong>{shot.title[locale]}</strong><p>{shot.description[locale]}</p></figcaption>
+    </figure>;
+  })}
+</div>
+<dialog class="viewer" id="screenshot-viewer" aria-labelledby="viewer-title">
+  <div class="viewer-bar">
+    <h3 id="viewer-title"></h3>
+    <form method="dialog"><button class="icon-button" type="submit" aria-label={ui.close[locale]}><Icon name="close" /></button></form>
+  </div>
+  <img alt="" />
+</dialog>

@@ -1,0 +1,27 @@
+# Dependencies and generated output
+node_modules/
+.pnpm-store/
+dist/
+.astro/
+.cache/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Browser-test artifacts (kept local; not part of the public portfolio)
+playwright-report/
+test-results/
+# Track only the reproducible review script and its dependency manifest
+.playwright/*
+!.playwright/v12-review.mjs
+!.playwright/package.json
+
+# Internal review report (contains local paths; keep local unless approved for publication)
+CLOUDLAB_PORTFOLIO_V12_FINAL_REVIEW.md

@@ -1,0 +1,177 @@
+---
+import type { Locale } from '../i18n';
+import { ui, nav, project, overview, objectives, visionFlow, capabilities } from '../content/project';
+import { statuses, comparison } from '../content/services';
+import { cases, quality, technologies, roadmap, profile } from '../content/engineering';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Icon from './Icon.astro';
+import Brand from './Brand.astro';
+import SectionHeading from './SectionHeading.astro';
+import Catalog from './ServiceCatalog.astro';
+import Architecture from './Architecture.astro';
+import Showcase from './Showcase.astro';
+import InfrastructureEngine from './InfrastructureEngine.astro';
+import InfrastructureMapping from './InfrastructureMapping.astro';
+import OperatingSystems from './OperatingSystems.astro';
+import TechnicalOverview from './TechnicalOverview.astro';
+import BrandMark from './BrandMark.astro';
+import { urlFor } from '../i18n';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const ja = locale === 'ja';
+const sectionLabel = Object.fromEntries(nav.map(([id, name]) => [id, name[locale]]));
+---
+<BaseLayout locale={locale}>
+  <Header locale={locale} />
+  <main id="main" tabindex="-1">
+    <Hero locale={locale} />
+    <div class="scope-strip">
+      <div class="shell scope-grid">
+        <div><Icon name="server" size={23} /><span><strong>{ja ? 'ローカル仮想化' : 'Local virtualization'}</strong><small>QEMU / Linux</small></span></div>
+        <div><Icon name="network" size={23} /><span><strong>{ja ? '仮想ネットワーク' : 'Virtual networking'}</strong><small>VPC / CIDR</small></span></div>
+        <div><Icon name="layers" size={23} /><span><strong>{ja ? 'リソース管理' : 'Resource management'}</strong><small>{ja ? '制御プレーン' : 'Control plane'}</small></span></div>
+        <div><Icon name="file" size={23} /><span><strong>{ja ? '将来のIaC連携' : 'Future IaC integration'}</strong><small>AWS CloudFormation</small></span></div>
+      </div>
+    </div>
+    <TechnicalOverview locale={locale} />
+
+    <section class="section shell" id="overview" aria-labelledby="overview-heading">
+      <div class="overview-grid">
+        <SectionHeading id="overview-heading" label={sectionLabel.overview} title={ja ? 'ローカルクラウド基盤を設計する' : 'Designing a local cloud platform'} />
+        <div class="overview-copy"><p>{overview.intro[locale]}</p><p>{overview.body[locale]}</p></div>
+      </div>
+      <section class="vision" aria-labelledby="vision-heading">
+        <h3 id="vision-heading">{ja ? 'プロジェクトの目標' : 'Project objectives'}</h3>
+        <ol class="objective-list">{objectives.map(([title, description]) => <li><span class="objective-dot"></span><h4>{title[locale]}</h4><p>{description[locale]}</p></li>)}</ol>
+        <h4 class="flow-title">{ja ? 'ローカル運用からAWSへの展開構想' : 'From local operation to future AWS deployment'}</h4>
+        <ol class="vision-flow">{visionFlow.map((step, index) => <li class:list={[index >= 4 && 'future-step']}>
+          <strong>{step[locale]}</strong>{index >= 4 && <small>{ja ? '長期目標' : 'Long-term objective'}</small>}
+        </li>)}</ol>
+      </section>
+    </section>
+
+    <section class="section section-band" id="capabilities" aria-labelledby="capabilities-heading">
+      <div class="shell">
+        <SectionHeading id="capabilities-heading" title={ui.capabilitiesHeading[locale]} description={ja ? 'ローカルで扱うインフラ領域と、開発記録上の状況。' : 'Infrastructure domains and their status in the development record.'} />
+        <div class="capability-grid">
+          {capabilities.map(([icon, title, description, related, status]) => <article class="capability">
+            <span class="icon-box"><Icon name={icon} size={21} /></span>
+            <h3>{title[locale]}</h3><p>{description[locale]}</p>
+            <div class="capability-meta"><span>{related}</span><small class={`status status-${status}`}>{statuses[status][locale]}</small></div>
+          </article>)}
+        </div>
+      </div>
+    </section>
+
+    <InfrastructureEngine locale={locale} />
+    <OperatingSystems locale={locale} />
+
+    <section class="section shell" id="services" aria-labelledby="services-heading">
+      <SectionHeading id="services-heading" label={sectionLabel.services} title={ja ? 'AWSを参考にしたサービスカタログ' : 'AWS-inspired service catalog'} description={ja ? '開発記録に基づく機能と、ソース・実行環境で確認が必要な範囲を、リソースごとに確認できます。' : 'Explore each resource, what the development record supports, and what needs source or runtime verification.'} />
+      <Catalog locale={locale} />
+    </section>
+
+    <section class="section section-band" id="architecture" aria-labelledby="architecture-heading">
+      <div class="shell">
+        <SectionHeading id="architecture-heading" title={ja ? 'インフラの設計' : 'Infrastructure architecture'} description={ja ? '管理コンソールから、ローカルホスト上で動く仮想化・ネットワーク基盤まで。' : 'Trace a management operation from the console to the local compute and network runtimes.'} />
+        <Architecture locale={locale} />
+        <section class="comparison" id="aws-comparison" aria-labelledby="comparison-heading">
+          <h3 id="comparison-heading">{ja ? 'AWSとの比較' : 'Comparison with AWS'}</h3>
+          <p>{ja ? 'AWSのマネージドサービスと、CloudLabがローカル環境で採る設計を比較します。AWS API互換性は未確認です。' : 'Compare AWS managed services with CloudLab’s local design. AWS API compatibility remains unverified.'}</p>
+          <a class="comparison-jump" href="#aws-technology-mapping">{ja ? 'ローカル基盤技術との対応を見る' : 'View the underlying technology mappings'}</a>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">{ja ? 'AWSとCloudLabの機能比較' : 'AWS and CloudLab capability comparison'}</caption>
+              <thead><tr><th scope="col">{ja ? '機能' : 'Capability'}</th><th scope="col">Amazon Web Services</th><th scope="col">{ja ? 'CloudLabの設計' : 'CloudLab approach'}</th><th scope="col">{ja ? '確認状況' : 'Implementation status'}</th></tr></thead>
+              <tbody>
+                {comparison.map(([title, aws, local, status]) => <tr>
+                  <th scope="row">{title[locale]}</th><td><span class="cell-label">Amazon Web Services</span>{aws[locale]}</td><td><span class="cell-label">{ja ? 'CloudLabの設計' : 'CloudLab approach'}</span>{local[locale]}</td><td><span class={`status status-${status}`}>{statuses[status][locale]}</span></td>
+                </tr>)}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <InfrastructureMapping locale={locale} />
+      </div>
+    </section>
+
+    <section class="section shell" id="technology" aria-labelledby="technology-heading">
+      <SectionHeading id="technology-heading" label={sectionLabel.technology} title={ja ? 'CloudLabの技術スタック' : 'CloudLab technology stack'} description={ja ? '開発記録にある基盤技術と、設計の参照先・将来の連携先。' : 'Recorded platform technologies, architectural references and future targets.'} />
+      <div class="tech-grid">{technologies.map(([group, tools]) => <article class="tech-card">
+        <h3>{group[locale]}</h3><dl>{tools.map(([name, reason]) => <div><dt><BrandMark name={name} size={19} />{name}</dt><dd>{reason[locale]}</dd></div>)}</dl>
+      </article>)}</div>
+      <div class="portfolio-stack"><strong>{ja ? 'このポートフォリオ' : 'This portfolio'}</strong><span>Astro · TypeScript · Tailwind CSS · SVG · GitHub Pages</span></div>
+    </section>
+
+    <section class="section section-band" id="showcase" aria-labelledby="showcase-heading">
+      <div class="shell">
+        <SectionHeading id="showcase-heading" label={sectionLabel.showcase} title={ja ? '管理コンソールの画面' : 'Console showcase'} description={ja ? '管理コンソールの主要な画面を紹介するギャラリーです。実画面は確認と公開許諾を経て掲載します。' : 'Gallery of planned captures for key console workflows. Real screenshots will appear after review and approval.'} />
+        <Showcase locale={locale} />
+      </div>
+    </section>
+
+    <section class="section shell" id="engineering" aria-labelledby="engineering-heading">
+      <SectionHeading id="engineering-heading" title={ja ? '技術課題と設計判断' : 'Engineering case studies'} description={ja ? 'リソース設計、仮想マシンの制御、経路検証、運用状態を守るための判断。' : 'Decisions behind resource modeling, VM control, path evaluation and protecting operational state.'} />
+      <div class="case-grid disclosure-list">
+        {cases.map((study, index) => <details open={index === 0}>
+          <summary><Icon name="braces" size={20} /><strong>{study.title[locale]}</strong><Icon name="chevron" size={17} /></summary>
+          <dl class="case-content">
+            <div><dt>{ja ? '課題' : 'Problem'}</dt><dd>{study.problem[locale]}</dd></div>
+            <div><dt>{ja ? '設計上の考慮点' : 'Considerations'}</dt><dd>{study.considerations[locale]}</dd></div>
+            <div><dt>{ja ? '実装アプローチ' : 'Implementation approach'}</dt><dd>{study.approach[locale]}</dd></div>
+            <div><dt>{ja ? '技術的な価値' : 'Technical value'}</dt><dd>{study.value[locale]}</dd></div>
+            <div><dt>{ja ? '検証状況' : 'Verification status'}</dt><dd>{study.verification[locale]}</dd></div>
+          </dl>
+        </details>)}
+      </div>
+      <section class="quality" aria-labelledby="quality-heading">
+        <div><h3 id="quality-heading">{ja ? '開発と品質管理' : 'Development and quality assurance'}</h3><p>{quality.ai[locale]}</p></div>
+        <ul>{quality.stages.map(stage => <li><Icon name="check" size={17} />{stage[locale]}</li>)}</ul>
+      </section>
+    </section>
+
+    <section class="section section-band" id="roadmap" aria-labelledby="roadmap-heading">
+      <div class="shell roadmap-layout">
+        <SectionHeading id="roadmap-heading" title={ja ? '開発ロードマップ' : 'Development roadmap'} description={ja ? '開発記録のある領域から、ローカルで設計した構成をAWSへ展開する長期目標まで。' : 'Capability milestones from recorded foundation work to the long-term goal of deploying locally designed infrastructure to AWS.'} />
+        <ol class="roadmap disclosure-list">
+          {roadmap.map((item, index) => <li>
+            <details open={index === 0}>
+              <summary><span class="milestone">{String(index + 1).padStart(2, '0')}</span><strong>{item.title[locale]}</strong><span class={`status status-${item.status}`}>{item.status === 'recorded' ? (ja ? '開発記録あり' : 'Recorded development') : statuses[item.status][locale]}</span><Icon name="chevron" size={16} /></summary>
+              <p>{item.items[locale]}</p>
+            </details>
+          </li>)}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section shell" id="developer" aria-labelledby="developer-heading">
+      <div class="profile">
+        <div><span class="icon-box"><Icon name="terminal" size={22} /></span><h2 id="developer-heading">{ja ? '開発者プロフィール' : 'Developer profile'}</h2><p>{[project.developerName, project.developerTitle[locale]].filter(Boolean).join(' · ')}</p></div>
+        <dl><div><dt>{ja ? '技術領域' : 'Technical interests'}</dt><dd>{profile.interests[locale]}</dd></div><div><dt>{ja ? '担当範囲' : 'Project responsibilities'}</dt><dd>{profile.responsibilities[locale]}</dd></div></dl>
+        {project.contacts.length > 0 && <ul>{project.contacts.map(contact => <li><a href={contact.url}>{contact.label[locale]}</a></li>)}</ul>}
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="shell">
+      <div class="footer-main">
+        <div><Brand /><p>{ui.projectTitle[locale]}</p><p>{ui.independent[locale]}</p></div>
+        <nav aria-label={ui.footerNav[locale]}>{nav.map(([id, label]) => <a href={`#${id}`}>{label[locale]}</a>)}</nav>
+        <div class="footer-links">
+          <a lang="ja" hreflang="ja" href={urlFor()} aria-current={ja ? 'page' : undefined}>日本語</a>
+          <a lang="en" hreflang="en" href={urlFor('en/')} aria-current={!ja ? 'page' : undefined}>English</a>
+          <a href={urlFor('branding/technology/ATTRIBUTION.txt')}>{ja ? 'ロゴ・素材の出典' : 'Logo and asset credits'}</a>
+          {project.repositoryUrl && <a href={project.repositoryUrl}>{ui.repository[locale]}</a>}
+        </div>
+      </div>
+      <div class="footer-bottom"><p>© 2026 CloudLab</p><p>{ui.disclosure[locale]}</p><a class="icon-button" href="#top" aria-label={ui.top[locale]} title={ui.top[locale]}><Icon name="up" /></a></div>
+      <p class="brand-credit-note">{ja ? '第三者の商標は各権利者に帰属します。CloudLabはAlmaLinux OS Foundationの推奨を受けていません。' : 'Third-party marks belong to their owners. The AlmaLinux OS Foundation does not endorse CloudLab.'}</p>
+    </div>
+  </footer>
+</BaseLayout>
+
+<script>
+  import '../scripts/interactions';
+</script>

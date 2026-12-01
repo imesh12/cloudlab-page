@@ -1,0 +1,18 @@
+---
+import { marks } from '../content/brand-marks';
+import { urlFor } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  name: string;
+  fallback?: 'server' | 'monitor' | 'terminal' | 'disk' | 'disc' | 'shield' | 'layers';
+  size?: number;
+}
+const { name, fallback, size = 22 } = Astro.props;
+const mark = marks[name];
+const fallbackIcon = mark?.fallback ?? fallback;
+const source = mark?.asset ? urlFor(`branding/technology/${mark.asset}`) : undefined;
+---
+{source && mark?.link ? <a class="brand-mark-link" href={mark.link} aria-label={name}>
+  <img class="brand-mark" data-brand={name} src={source} width={size} height={size} alt="" loading="lazy" decoding="async" />
+</a> : source ? <img class="brand-mark" data-brand={name} src={source} width={size} height={size} alt="" loading="lazy" decoding="async" /> : fallbackIcon && <Icon name={fallbackIcon} size={size} />}

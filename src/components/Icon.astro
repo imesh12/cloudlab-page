@@ -1,0 +1,8 @@
+---
+import { Server, Network, Shield, Waypoints, Layers, FileCode, Monitor, Braces, Terminal, ChevronDown, ArrowUp, Menu, Globe, X, Image, Maximize2, Cpu, HardDrive, Check, Route, Boxes, Cloud, Disc3 } from '@lucide/astro';
+const icons = { server: Server, network: Network, shield: Shield, waypoints: Waypoints, layers: Layers, file: FileCode, monitor: Monitor, braces: Braces, terminal: Terminal, chevron: ChevronDown, up: ArrowUp, menu: Menu, globe: Globe, close: X, image: Image, expand: Maximize2, cpu: Cpu, disk: HardDrive, check: Check, route: Route, boxes: Boxes, cloud: Cloud, disc: Disc3 };
+interface Props { name: keyof typeof icons; size?: number; }
+const { name, size = 20 } = Astro.props;
+const Glyph = icons[name];
+---
+<Glyph size={size} stroke-width={1.65} aria-hidden="true" />

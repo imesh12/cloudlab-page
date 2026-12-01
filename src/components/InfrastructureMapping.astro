@@ -1,0 +1,28 @@
+---
+import { infrastructure as t, mappingColumns, mappings, technologyStatuses } from '../content/infrastructure';
+import type { Locale } from '../i18n';
+import BrandMark from './BrandMark.astro';
+
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+---
+<section class="comparison infrastructure-mapping" id="aws-technology-mapping" aria-labelledby="infrastructure-mapping-heading">
+  <h3 id="infrastructure-mapping-heading">{t.mapping[locale]}</h3>
+  <p>{t.mappingIntro[locale]}</p>
+  <div class="table-wrap">
+    <table role="table" aria-labelledby="infrastructure-mapping-heading">
+      <thead role="rowgroup"><tr role="row">{mappingColumns.map(column => <th role="columnheader" scope="col">{column[locale]}</th>)}</tr></thead>
+      <tbody role="rowgroup">
+        {mappings.map(([service, approach, technology, purpose, status, marks]) => <tr role="row">
+          <th role="rowheader" scope="row">{service[locale]}</th>
+          {[approach, technology, purpose].map((cell, index) => <td role="cell">
+            <span class="cell-label" aria-hidden="true">{mappingColumns[index + 1][locale]}</span>
+            {index === 1 && marks && <span class="mapping-marks">{marks.map(name => <BrandMark name={name} size={18} />)}</span>}
+            {cell[locale]}
+          </td>)}
+          <td role="cell"><span class="status" data-tech-status={status}>{technologyStatuses[status][locale]}</span></td>
+        </tr>)}
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,47 @@
+name: Deploy CloudLab portfolio to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+      - run: pnpm build
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+          CLOUDLAB_SITE: ${{ vars.CLOUDLAB_SITE }}
+          CLOUDLAB_BASE: ${{ vars.CLOUDLAB_BASE || '/cloudlab-portfolio' }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

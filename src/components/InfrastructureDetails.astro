@@ -1,0 +1,70 @@
+---
+import { infrastructureArchitecture as copy, imageFormats, imageLifecycle, provisioningStages, networkingLayers } from '../content/infrastructure-architecture';
+import type { Locale } from '../i18n';
+import Diagram from './Diagram.astro';
+import Icon from './Icon.astro';
+
+interface Props { kind: 'machine' | 'provisioning' | 'linux'; locale: Locale; }
+const { kind, locale } = Astro.props;
+const ja = locale === 'ja';
+const t = copy[kind];
+const id = { machine: 'machine-images', provisioning: 'provisioning', linux: 'linux-networking' }[kind];
+const diagram = ({ machine: 'image-flow', provisioning: 'provisioning-flow', linux: 'linux-flow' } as const)[kind];
+const Title = kind === 'provisioning' ? 'h4' : 'h3';
+---
+<section class:list={['engine-detail', `engine-detail-${kind}`]} id={id} aria-labelledby={`${id}-heading`}>
+  <header><Title class="engine-title" id={`${id}-heading`}>{t.title[locale]}</Title><p>{t.intro[locale]}</p></header>
+  <div class:list={[kind === 'linux' && 'linux-detail-grid']}>
+    <figure class="blueprint engine-blueprint">
+      <Diagram kind={diagram} locale={locale} />
+      {kind === 'linux' && <ul class="diagram-legend"><li><span></span>{copy.linux.solid[locale]}</li><li><span class="dashed"></span>{copy.linux.dashed[locale]}</li></ul>}
+      <figcaption>{copy.conceptual[locale]}</figcaption>
+    </figure>
+    {kind === 'linux' && <div class="disclosure-list engine-disclosures">
+      {networkingLayers.map(([title, description], index) => <details open={index === 0}>
+        <summary><strong>{title[locale]}</strong><Icon name="chevron" size={16} /></summary>
+        <p>{description[locale]}</p>
+      </details>)}
+    </div>}
+  </div>
+  {kind === 'linux' && <ul class="technical-references image-references">
+    <li><a href="https://docs.kernel.org/networking/bridge.html">{ja ? 'Linux Kernelのブリッジ仕様' : 'Linux Kernel bridge documentation'}</a></li>
+    <li><a href="https://kernel.org/doc/html/latest/networking/tuntap.html">{ja ? 'Linux KernelのTUN/TAP仕様' : 'Linux Kernel TUN/TAP documentation'}</a></li>
+  </ul>}
+  {kind === 'provisioning' && <>
+    <div class="provisioning-grid">{provisioningStages.map(stage => <section>
+      <h5>{stage.title[locale]}</h5>
+      <ul>{stage.items.map(item => <li>{item[locale]}</li>)}</ul>
+    </section>)}</div>
+    <p class="engine-note">{copy.provisioning.caveat[locale]}</p>
+  </>}
+  {kind === 'machine' && <>
+    <section class="image-format-section" aria-labelledby="image-formats-heading">
+      <h4 id="image-formats-heading">{copy.machine.formats[locale]}</h4>
+      <dl class="format-grid">{imageFormats.map(([format, type, description]) => <div>
+        <dt><Icon name={format === 'ISO' ? 'disc' : 'disk'} size={17} /><strong>{format}</strong><small>{type[locale]}</small></dt>
+        <dd>{description[locale]}</dd>
+      </div>)}</dl>
+    </section>
+    <div class="disclosure-list engine-disclosures">
+      <details>
+        <summary><strong>{copy.machine.lifecycle[locale]}</strong><Icon name="chevron" size={16} /></summary>
+        <dl class="image-lifecycle">{imageLifecycle.map(([title, body]) => <div><dt>{title[locale]}</dt><dd>{body[locale]}</dd></div>)}</dl>
+      </details>
+    </div>
+    <section class="image-comparison" aria-labelledby="image-comparison-heading">
+      <h4 id="image-comparison-heading">{copy.machine.comparison[locale]}</h4>
+      <dl class="image-comparison-grid">
+        <div><dt>Amazon EC2 AMI</dt><dd>{copy.machine.aws[locale]}</dd></div>
+        <div><dt>{ja ? 'CloudLabローカルイメージ（構想）' : 'CloudLab local image (proposed)'}</dt><dd>{copy.machine.local[locale]}</dd></div>
+      </dl>
+      <p class="engine-note">{copy.machine.migration[locale]}</p>
+      <ul class="technical-references image-references">
+        <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html">{ja ? 'AWS AMIの仕様' : 'AWS AMI documentation'}</a></li>
+        <li><a href="https://www.qemu.org/docs/master/system/images.html">{ja ? 'QEMUのディスクイメージ形式' : 'QEMU disk image formats'}</a></li>
+        <li><a href="https://docs.cloud-init.io/en/latest/explanation/introduction.html">{ja ? 'cloud-initの概要' : 'Introduction to cloud-init'}</a></li>
+        <li><a href="https://docs.aws.amazon.com/vm-import/latest/userguide/what-is-vmimport.html">{ja ? 'AWS VM Import/Export' : 'AWS VM Import/Export'}</a></li>
+      </ul>
+    </section>
+  </>}
+</section>

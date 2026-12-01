@@ -1,0 +1,75 @@
+CloudLab — third-party asset credits / 第三者素材の出典
+Asset review: portfolio V1.2.0, 2026-12-01
+
+CloudLab uses these marks to identify the technologies and distributions discussed in the portfolio. Marks belong to their respective owners. The display does not imply endorsement, affiliation, compatibility, or verified runtime support. CloudLab is not endorsed by the AlmaLinux OS Foundation, Debian, the Git project, the QEMU project or the Linux kernel community. Amazon Web Services has no affiliation with CloudLab.
+商標は各権利者に帰属します。掲載は技術・OSの識別を目的とし、提携、推奨、互換性や稼働確認を示すものではありません。CloudLabはAlmaLinux OS Foundationをはじめ、各プロジェクトの推奨を受けていません。
+
+A software license does not by itself grant trademark rights. Where logo-use permission could not be established from the owner's published terms, a generic icon is used instead (see the second section).
+ソフトウェアのライセンスは商標の使用許諾を意味しません。ロゴの使用条件を権利者の公開情報から確認できなかったものは、汎用アイコンを使用しています。
+
+== 1. Bundled SVGs (5) / 同梱SVG ==
+
+Verification status: "Reviewed against the owner's published page on 2026-12-01" means the page was read; it is not legal advice.
+
+-- qemu.svg --
+Technology: QEMU
+Source: Kew the Angry Emu by Benoît Canet. https://github.com/qemu/qemu/blob/master/pc-bios/qemu_logo.svg
+License: Creative Commons Attribution 3.0 Unported (stated in the file's embedded metadata, which is retained). https://creativecommons.org/licenses/by/3.0/
+Trademark: "QEMU is a trademark of Fabrice Bellard." https://www.qemu.org/docs/master/about/license.html — no logo-use policy is published on that page.
+Attribution: credit to Benoît Canet, as above.
+Status: License confirmed from the bundled file; no trademark logo policy found. Used for identification only.
+
+-- linux.svg --
+Technology: Linux kernel (Tux)
+Source: Tux by Larry Ewing and The GIMP; vector work by Simon Budig and Garrett LeSage. https://github.com/garrett/Tux/blob/master/tux.svg
+License: Wikimedia Commons: free to use for any purpose with attribution; Garrett LeSage's contribution is CC0. https://commons.wikimedia.org/wiki/File:Tux.svg
+Trademark: The kernel FAQ states the Tux logo "is free to use, including commercially, as long as you give Larry Ewing proper credit." The word "Linux" is a trademark. https://www.kernel.org/faq.html
+Attribution: "These drawings are copyrighted by Larry Ewing and Simon Budig (penguin-variant.sk also by Anja Gerwinski), redistribution is free but has to include this README/Copyright notice."
+Status: Reviewed against the owner's published pages on 2026-12-01.
+
+-- debian.svg --
+Technology: Debian
+Source: Debian Open Use Logo without lettering by Raul Silva. https://www.debian.org/logos/openlogo-nd.svg
+License: Copyright (c) 1999 Software in the Public Interest, Inc.; released under the GNU LGPL v3 or later, or at your option Creative Commons Attribution-ShareAlike 3.0 Unported (used here under CC BY-SA 3.0). https://www.debian.org/logos/
+Trademark: Debian is a registered trademark of Software in the Public Interest, Inc. The Open Use logo is intended for referring to Debian; the restricted-use logo is not used.
+Attribution: Debian asks that the image link to https://www.debian.org/ on web pages; it does. XML namespace declarations were expanded to remove the external DOCTYPE; the artwork is otherwise unchanged.
+Status: Reviewed against the owner's published page on 2026-12-01.
+
+-- almalinux.svg --
+Technology: AlmaLinux OS
+Source: Official circular icon. https://almalinux.org/branding/AlmaLinux%20Icon%20Circle.svg
+License: No artwork license stated; use governed by the trademark policy. https://almalinux.org/p/the-almalinux-os-trademark-usage-policy/
+Trademark: Marks are owned by the AlmaLinux OS Foundation. The policy forbids changing a logo except to scale it, requires the user's own branding to be more prominent, a link to almalinux.org, and a statement that the site is not endorsed by the Foundation.
+Attribution: the logo is scaled only, links to https://almalinux.org/, and the non-endorsement statement appears above and in the site footer credits. XML namespace declarations were expanded to remove the external DOCTYPE; the artwork is otherwise unchanged.
+Status: Reviewed against the owner's published policy on 2026-12-01; conditions met.
+
+-- git.svg --
+Technology: Git
+Source: Git logomark by Jason Long. https://git-scm.com/community/logos
+License: Creative Commons Attribution 3.0 Unported. https://creativecommons.org/licenses/by/3.0/
+Trademark: Git is a trademark of Software Freedom Conservancy, Inc. Its policy allows factual reference to the Git project and use of the marks in substantially unmodified form without written permission. https://git-scm.com/about/trademark
+Attribution: Git logo by Jason Long, CC BY 3.0.
+Status: Reviewed against the owner's published pages on 2026-12-01.
+
+== 2. Generic icons (no brand mark bundled) / 汎用アイコン ==
+
+These were reviewed and are shown with generic icons. A mark can be added later once written permission or clearly applicable terms are obtained.
+
+Previously bundled and removed in V1.2.0 because permission was uncertain:
+- Next.js (Vercel): the brand guidelines require prior written permission for uses beyond truthfully describing Vercel's own products and technologies, and an unaffiliated portfolio is not clearly covered. https://vercel.com/geist/brands
+- React (Meta Platforms): no third-party logo-use terms were found; the docs license (CC BY 4.0) states that trademark rights are not licensed. https://react.foundation/terms
+- TypeScript (Microsoft): the branding page lists "Use the TypeScript logos for your application/product" under what not to do and does not address unaffiliated references. https://www.typescriptlang.org/branding/
+- Node.js (OpenJS Foundation): the trademark policy (PDF) could not be read, so permitted use is unverified. https://nodejs.org/en/about/branding
+- openSUSE: the trademark guidelines returned HTTP 403 and could not be read, so permitted use is unverified. https://www.opensuse.org/
+- Kali Linux (OffSec): the policy forbids modifying the marks and requires written permission for uses outside its terms; reference use in a portfolio is not addressed. "KALI LINUX™ is a trademark of OffSec." https://www.kali.org/docs/policy/trademark/
+
+Never bundled:
+- Windows Server, Windows desktop and WSL2: no Microsoft graphical mark. https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks
+- RHEL and Rocky Linux: logo permissions not established. https://www.redhat.com/en/about/trademark-guidelines-and-policies https://rockylinux.org/legal/trademarks
+- Ubuntu and Fedora: suitable asset and applicable usage conditions not established. https://canonical.com/legal/intellectual-property-policy https://fedoraproject.org/wiki/Logo
+- WireGuard: the mark has specific limits on references to compatibility or relatedness. https://www.wireguard.com/trademark-policy/
+- KVM and Cloudscape Design System: no suitable standalone mark and redistribution terms established. https://www.linux-kvm.org/ https://cloudscape.design/
+
+Technology names remain in text. Next.js and related marks are trademarks of Vercel, Inc.; React is a trademark of Meta Platforms, Inc.; Node.js® is a registered trademark of the OpenJS Foundation; KALI LINUX™ is a trademark of OffSec. Names are used only to identify the technologies.
+
+Generic interface icons are Lucide, bundled through the existing @lucide/astro dependency. ISC license. https://github.com/lucide-icons/lucide/blob/main/LICENSE

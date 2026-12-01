@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+import '../styles/infrastructure.css';
+import '../styles/presentation.css';
+import { urlFor, type Locale } from '../i18n';
+import { ui } from '../content/project';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const ja = new URL(urlFor(), Astro.site);
+const en = new URL(urlFor('en/'), Astro.site);
+const canonical = locale === 'ja' ? ja : en;
+const social = new URL(urlFor('branding/share.png'), Astro.site);
+---
+<!doctype html>
+<html lang={locale}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0a1220" />
+  <title>{ui.title[locale]}</title>
+  <meta name="description" content={ui.description[locale]} />
+  <link rel="icon" type="image/svg+xml" href={urlFor('favicon.svg')} />
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" hreflang="ja" href={ja} />
+  <link rel="alternate" hreflang="en" href={en} />
+  <link rel="alternate" hreflang="x-default" href={ja} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CloudLab" />
+  <meta property="og:title" content={ui.title[locale]} />
+  <meta property="og:description" content={ui.description[locale]} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={social} />
+  <meta property="og:image:alt" content={ui.projectTitle[locale]} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content={locale === 'ja' ? 'ja_JP' : 'en_US'} />
+  <meta property="og:locale:alternate" content={locale === 'ja' ? 'en_US' : 'ja_JP'} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={ui.title[locale]} />
+  <meta name="twitter:description" content={ui.description[locale]} />
+  <meta name="twitter:image" content={social} />
+  <meta name="twitter:image:alt" content={ui.projectTitle[locale]} />
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">{ui.skip[locale]}</a>
+  <slot />
+</body>
+</html>

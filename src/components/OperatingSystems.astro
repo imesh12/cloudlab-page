@@ -1,0 +1,42 @@
+---
+import { guestCopy as t, guestDefaultIcons, guestFamilies, guestFamilyIcons, guestTargets } from '../content/operating-systems';
+import { technologyStatuses } from '../content/infrastructure';
+import type { Locale } from '../i18n';
+import Icon from './Icon.astro';
+import BrandMark from './BrandMark.astro';
+import SectionHeading from './SectionHeading.astro';
+import InfrastructureDetails from './InfrastructureDetails.astro';
+
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const families = ['linux', 'windows', 'custom'] as const;
+---
+<section class="section section-band" id="operating-systems" aria-labelledby="operating-systems-heading">
+  <div class="shell">
+    <SectionHeading id="operating-systems-heading" title={t.title[locale]} description={t.note[locale]} />
+    <nav class="guest-category-nav" aria-label={locale === 'ja' ? 'ゲストOSとイメージの区分' : 'Guest and image categories'}>
+      <ul>{families.map(family => <li><a href={`#guests-${family}`}><Icon name={guestFamilyIcons[family]} size={17} />{guestFamilies[family][locale]}</a></li>)}</ul>
+      <a class="guest-format-link" href="#image-formats-heading">{locale === 'ja' ? 'ISO・QCOW2・RAWの違い' : 'ISO, QCOW2 and RAW formats'}</a>
+    </nav>
+    <div class="guest-families">
+      {families.map(family => <section class="guest-family" data-guest-family={family} aria-labelledby={`guests-${family}`}>
+        <h3 id={`guests-${family}`}><Icon name={guestFamilyIcons[family]} size={19} />{guestFamilies[family][locale]}</h3>
+        <div class="guest-grid">
+          {guestTargets.filter(guest => guest.family === family).map(guest => <article class="guest-card">
+            <header>
+              <span class="icon-box guest-mark"><BrandMark name={guest.name.en} fallback={guest.icon ?? guestDefaultIcons[family]} size={32} /></span>
+              <div><h4>{guest.name[locale]}{guest.name.en === 'Kali Linux' && <sup>™</sup>}</h4><small>{guestFamilies[family][locale]}</small></div>
+            </header>
+            <p>{guest.workload[locale]}</p>
+            <dl><div><dt>{t.image[locale]}</dt><dd>{guest.image[locale]}</dd></div>
+              {guest.verifiedVersions && guest.verifiedVersions.length > 0 && <div><dt>{t.versions[locale]}</dt><dd>{guest.verifiedVersions.join(', ')}</dd></div>}
+            </dl>
+            <footer><span class="guest-status" data-tech-status={guest.status}>{technologyStatuses[guest.status][locale]}</span></footer>
+          </article>)}
+        </div>
+      </section>)}
+      <aside class="guest-license"><Icon name="file" size={20} /><p>{t.licensing[locale]}</p></aside>
+    </div>
+    <InfrastructureDetails kind="machine" locale={locale} />
+  </div>
+</section>

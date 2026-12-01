@@ -1,0 +1,42 @@
+---
+import { categories, services, futureServices, statuses, serviceTitle, type Category } from '../content/services';
+import type { Locale } from '../i18n';
+import Icon from './Icon.astro';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const ja = locale === 'ja';
+const filters = [['all', ja ? 'すべて' : 'All'], ...Object.entries(categories).map(([key, label]) => [key, label[locale]]), ['roadmap', ja ? '開発予定' : 'Roadmap']];
+const groups = [
+  { title: ja ? '開発記録・確認対象' : 'Recorded work and verification', services, future: false },
+  { title: ja ? '今後のサービス' : 'Future services', services: futureServices, future: true },
+];
+const icons = { compute: 'cpu', networking: 'network', storage: 'disk', security: 'shield', monitoring: 'monitor', orchestration: 'layers', management: 'boxes' } as const satisfies Record<Category, string>;
+---
+<div data-catalog>
+  <div class="filter-list" role="group" aria-label={ja ? 'サービスの絞り込み' : 'Filter services'} data-filters hidden>
+    {filters.map(([key, label]) => <button type="button" data-filter={key} aria-pressed={key === 'all'} aria-controls="catalog-results">{label}</button>)}
+  </div>
+  <p class="sr-only" role="status" data-filter-status data-template={ja ? '{count}件のサービス' : '{count} services'}></p>
+  <div id="catalog-results">
+    {groups.map(group => <div class="catalog-group" data-service-group>
+      <h3>{group.title}</h3>
+      <div class="accordion-list">
+        {group.services.map(service => <details data-service={service.category} data-future={group.future ? '' : undefined}>
+          <summary>
+            <span class="icon-box"><Icon name={icons[service.category]} size={18} /></span>
+            <span class="service-name"><strong>{serviceTitle(service.name)[locale]}</strong><small>{categories[service.category][locale]}</small></span>
+            <span class={`status status-${service.status}`}>{statuses[service.status][locale]}</span>
+            <Icon name="chevron" size={17} />
+          </summary>
+          <dl class="detail-grid">
+            <div><dt>{ja ? 'AWSでの役割' : 'AWS role'}</dt><dd>{service.aws[locale]}</dd></div>
+            <div><dt>{ja ? 'CloudLabの目的' : 'CloudLab objective'}</dt><dd>{service.goal[locale]}</dd></div>
+            <div><dt>{ja ? '実装アプローチ' : 'Implementation approach'}</dt><dd>{service.approach[locale]}</dd></div>
+            <div><dt>{ja ? '制約・確認事項' : 'Limits and verification'}</dt><dd>{service.limit[locale]}</dd></div>
+            <div><dt>{ja ? '関連リソース' : 'Related resources'}</dt><dd>{service.related}</dd></div>
+          </dl>
+        </details>)}
+      </div>
+    </div>)}
+  </div>
+</div>

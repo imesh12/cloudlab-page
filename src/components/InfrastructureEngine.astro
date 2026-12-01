@@ -1,0 +1,33 @@
+---
+import { infrastructure as t, responsibilities, technologyStatuses } from '../content/infrastructure';
+import type { Locale } from '../i18n';
+import BrandMark from './BrandMark.astro';
+import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+---
+<section class="section shell" id="infrastructure-engine" aria-labelledby="infrastructure-engine-heading">
+  <SectionHeading id="infrastructure-engine-heading" title={t.title[locale]} description={t.intro[locale]} />
+  <aside class="technology-legend" aria-label={t.expand[locale]}>
+    <p>{t.statusNote[locale]}</p>
+    <ul>{Object.entries(technologyStatuses).map(([status, label]) => <li><span class="status" data-tech-status={status}>{label[locale]}</span></li>)}</ul>
+  </aside>
+  <div class="responsibility-grid">
+    {responsibilities.map(({ icon, title, summary, technologies, candidates, details }) => <article class="responsibility-card">
+      <header><span class="icon-box"><Icon name={icon} size={21} /></span><h3>{title[locale]}</h3></header>
+      <p>{summary[locale]}</p>
+      <ul class="technology-tags">
+        {technologies.map(technology => <li><BrandMark name={technology} size={17} /><span>{technology}{technology === 'Node.js' && <sup>®</sup>}</span></li>)}
+        {candidates?.map(technology => <li class="candidate"><BrandMark name={technology} size={17} />{technology}<span class="sr-only"> · {technologyStatuses['pending-verification'][locale]}</span></li>)}
+      </ul>
+      <details>
+        <summary>{t.expand[locale]} <Icon name="chevron" size={16} /></summary>
+        <dl>{details.map(([status, description]) => <div>
+          <dt>{technologyStatuses[status][locale]}</dt><dd>{description[locale]}</dd>
+        </div>)}</dl>
+      </details>
+    </article>)}
+  </div>
+</section>

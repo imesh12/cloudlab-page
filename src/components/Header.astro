@@ -1,0 +1,27 @@
+---
+import { urlFor, type Locale } from '../i18n';
+import { nav, ui } from '../content/project';
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+---
+<header class="header">
+  <div class="shell header-inner">
+    <Brand />
+    <nav class="desktop-nav" aria-label={ui.nav[locale]}>
+      {nav.map(([id, label]) => <a class:list={[id === 'overview' && 'is-active']} data-section={id} href={`#${id}`}>{label[locale]}</a>)}
+    </nav>
+    <nav class="language" aria-label={ui.language[locale]}>
+      <Icon name="globe" size={15} />
+      <a lang="ja" hreflang="ja" href={urlFor()} aria-label="日本語" aria-current={locale === 'ja' ? 'page' : undefined}>JA</a>
+      <a lang="en" hreflang="en" href={urlFor('en/')} aria-label="English" aria-current={locale === 'en' ? 'page' : undefined}>EN</a>
+    </nav>
+    <details class="mobile-menu" id="mobile-menu">
+      <summary aria-label={ui.menu[locale]}><Icon name="menu" /><Icon name="close" /></summary>
+      <nav aria-label={ui.nav[locale]}>
+        {nav.map(([id, label]) => <a data-section={id} href={`#${id}`}>{label[locale]}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>
