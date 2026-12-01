@@ -17,6 +17,7 @@ Release history before 1.2.0 is reconstructed from the project documentation and
 - Engineering case-study layout no longer leaves a blank column; AI-assisted development disclosure moved to the Developer section.
 - GitHub Pages base path corrected to `/cloudlab-page` (Astro configuration, workflow fallback, documentation). Repository link added to the footer.
 - Review script `.playwright/v12-review.mjs` rewritten for the new structure: base path and metadata checks, navigation-order and domain-index checks, status-consistency checks across sections, JavaScript-disabled navigation, conditional showcase and viewer fixture.
+- Accessibility: the language links now have accessible names that contain their visible text (`JA 日本語`, `EN English`), satisfying WCAG 2.5.3 Label in Name. A newer axe-core flagged this pre-existing issue. The review tooling in `.playwright/package.json` is now pinned to exact versions (axe-core 4.14.1, playwright-core 1.65.1) so the review is reproducible.
 - Measured at 1440 px width against 1.2.0: page height 21,591 px to 15,887 px (Japanese) and 21,514 px to 15,546 px (English); visible status badges 86 to 43.
 
 ## 1.2.0 — 2026-12-01

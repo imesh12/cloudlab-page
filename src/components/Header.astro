@@ -14,8 +14,8 @@ const { locale } = Astro.props;
     </nav>
     <nav class="language" aria-label={ui.language[locale]}>
       <Icon name="globe" size={15} />
-      <a lang="ja" hreflang="ja" href={urlFor()} aria-label="日本語" aria-current={locale === 'ja' ? 'page' : undefined}>JA</a>
-      <a lang="en" hreflang="en" href={urlFor('en/')} aria-label="English" aria-current={locale === 'en' ? 'page' : undefined}>EN</a>
+      <a lang="ja" hreflang="ja" href={urlFor()} aria-label="JA 日本語" aria-current={locale === 'ja' ? 'page' : undefined}>JA</a>
+      <a lang="en" hreflang="en" href={urlFor('en/')} aria-label="EN English" aria-current={locale === 'en' ? 'page' : undefined}>EN</a>
     </nav>
     <details class="mobile-menu" id="mobile-menu">
       <summary aria-label={ui.menu[locale]}><Icon name="menu" /><Icon name="close" /></summary>
