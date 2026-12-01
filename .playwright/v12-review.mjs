@@ -1,4 +1,4 @@
-// Browser review for the CloudLab portfolio (v1.2.1 structure).
+// Browser review for the CloudLab portfolio (v1.3.0 structure).
 // Usage: node .playwright/v12-review.mjs http://localhost:4321/cloudlab-page/
 import assert from 'node:assert/strict';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
@@ -9,7 +9,7 @@ import { chromium } from 'playwright-core';
 const require = createRequire(import.meta.url);
 const base = new URL(process.argv[2]);
 const SITE = process.env.CLOUDLAB_EXPECTED_SITE || 'https://imesh12.github.io';
-const captureRoot = '.playwright/v121-captures';
+const captureRoot = '.playwright/v13-captures';
 await mkdir(captureRoot, { recursive: true });
 
 // Production base path must be the new repository name, and the build must not mention the old one.
@@ -39,8 +39,9 @@ page.on('request', request => {
   if (['http:', 'https:'].includes(url.protocol) && url.origin !== base.origin) external.add(url.href);
 });
 
-// Section ids in page order, as rendered when no approved screenshots exist (nav omits Showcase).
-const sectionOrder = ['overview', 'services', 'architecture', 'infrastructure-engine', 'engineering', 'roadmap', 'developer'];
+// Section ids in page order. Showcase is present because v1.3.0 ships 7 approved, privacy-reviewed
+// screenshots embedded throughout the sections above it (nav includes Showcase as a result).
+const sectionOrder = ['overview', 'services', 'architecture', 'infrastructure-engine', 'showcase', 'engineering', 'roadmap', 'developer'];
 const domains = ['engine-compute', 'engine-images', 'engine-linux', 'engine-security', 'engine-control'];
 const viewports = [1920, 1440, 1024, 768, 390, 320];
 const routeFor = locale => new URL(locale === 'en' ? 'en/' : '', base);
@@ -81,8 +82,12 @@ try {
           placeholders: document.querySelectorAll('.shot-placeholder').length,
           evidenceNote: document.querySelectorAll('.evidence-note').length,
           showcaseSection: document.querySelectorAll('#showcase').length,
+          evidenceLinks: document.querySelectorAll('.evidence-index a').length,
+          embeddedScreenshots: document.querySelectorAll('[data-screenshot] img').length,
           domainIds: [...document.querySelectorAll('.engine-index a')].map(node => node.hash.slice(1)),
-          sectionIds: [...document.querySelectorAll('main > section[id], main > .band-surface > section[id]')].map(node => node.id),
+          // Hero now carries id="hero" too (the evidence index's "Management console" link targets it),
+          // but it was never one of the nav-driven page sections, so it's excluded here as before.
+          sectionIds: [...document.querySelectorAll('main > section[id], main > .band-surface > section[id]')].map(node => node.id).filter(id => id !== 'hero'),
           navIds: [...document.querySelectorAll('.desktop-nav a')].map(node => node.hash.slice(1)),
           mobileNavIds: [...document.querySelectorAll('.mobile-menu nav a')].map(node => node.hash.slice(1)),
           footerNavIds: [...document.querySelectorAll('.footer-main nav a')].map(node => node.hash.slice(1)),
@@ -101,7 +106,12 @@ try {
       assert.ok(model.services.filter(s => s.future).every(s => s.model === null && s.runtime === null), 'future services carry no model/runtime chips');
       assert.equal(model.mappingCount, 16);
       assert.equal(model.responsibilityCards, 7);
-      assert.deepEqual([model.showcaseCards, model.placeholders, model.evidenceNote, model.showcaseSection], [0, 0, 1, 0]);
+      // No legacy gallery/placeholder markup, no fallback evidence-note; a real Showcase section instead.
+      assert.deepEqual([model.showcaseCards, model.placeholders, model.evidenceNote, model.showcaseSection], [0, 0, 0, 1]);
+      // The Showcase section is a compact evidence index (one link per primary location), not a duplicate gallery.
+      assert.equal(model.evidenceLinks, 5, 'evidence index links to all 5 embedded-screenshot locations');
+      // All 7 approved, privacy-reviewed screenshots are embedded exactly once across the page.
+      assert.equal(model.embeddedScreenshots, 7, 'all 7 approved screenshots are embedded exactly once');
       assert.deepEqual(model.domainIds, domains);
       assert.deepEqual(model.sectionIds, sectionOrder, 'section order');
       assert.deepEqual(model.navIds, sectionOrder, 'header navigation order equals page order');
@@ -267,7 +277,8 @@ try {
     await route.fulfill({ response: original, body: html });
   });
   await fixture.goto(base.href);
-  const opener = fixture.locator('[data-screenshot]');
+  // Disambiguate from the real embedded screenshots now present on the production page (strict-mode safe).
+  const opener = fixture.locator('[data-screenshot][data-title="QA fixture"]');
   await opener.focus();
   await fixture.keyboard.press('Enter');
   assert.equal(await fixture.locator('dialog[open]').count(), 1);
@@ -276,13 +287,26 @@ try {
   assert.ok(await opener.evaluate(node => node === document.activeElement));
   await fixture.close();
 
+  // Screenshot viewer against a real embedded screenshot (the hero capture), not just the synthetic fixture.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(routeFor('ja').href, { waitUntil: 'networkidle' });
+  const heroShot = page.locator('.hero-visual [data-screenshot]');
+  const heroAlt = await heroShot.locator('img').getAttribute('alt');
+  await heroShot.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('dialog[open]').count(), 1);
+  assert.equal(await page.locator('dialog[open] img').getAttribute('alt'), heroAlt, 'viewer shows the real screenshot, matching alt text');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('dialog[open]').count(), 0);
+  assert.ok(await heroShot.evaluate(node => node === document.activeElement), 'focus restored to the real screenshot opener');
+
   // Captures from the production build (kept local, not published).
   for (const [locale, route] of [['ja', routeFor('ja')], ['en', routeFor('en')]]) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(route.href, { waitUntil: 'networkidle' });
     await page.screenshot({ path: `${captureRoot}/${locale}-hero-1440.png` });
     await page.addStyleTag({ content: 'header, .header { position: static !important; } .engine-index { position: static !important; }' });
-    for (const id of ['overview', 'services', 'architecture', 'infrastructure-engine', 'engine-compute', 'engine-images', 'engine-linux', 'engine-security', 'engine-control', 'evidence', 'engineering', 'roadmap', 'developer']) {
+    for (const id of ['overview', 'services', 'architecture', 'infrastructure-engine', 'engine-compute', 'engine-images', 'engine-linux', 'engine-security', 'engine-control', 'showcase', 'engineering', 'roadmap', 'developer']) {
       await page.locator('#' + id).screenshot({ path: `${captureRoot}/${locale}-${id}-1440.png` });
     }
     await page.setViewportSize({ width: 390, height: 844 });
@@ -292,7 +316,7 @@ try {
     await page.screenshot({ path: `${captureRoot}/${locale}-menu-390.png` });
     await page.keyboard.press('Escape');
     await page.addStyleTag({ content: 'header, .header { position: static !important; }' });
-    for (const id of ['services', 'engine-compute', 'engine-images', 'engine-linux', 'engineering']) {
+    for (const id of ['services', 'engine-compute', 'engine-images', 'engine-linux', 'showcase', 'engineering']) {
       await page.locator('#' + id).screenshot({ path: `${captureRoot}/${locale}-${id}-390.png` });
     }
   }

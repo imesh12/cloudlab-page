@@ -1,6 +1,7 @@
 ---
-import { type Locale } from '../i18n';
+import { type Locale, urlFor } from '../i18n';
 import { ui } from '../content/project';
+import { screenshotById } from '../content/showcase';
 import Icon from './Icon.astro';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
@@ -10,8 +11,10 @@ const consoleRows = [
   ['network', 'VPC', ja ? '仮想ネットワーク' : 'Virtual networks', 'CIDR'],
   ['shield', 'SG', ja ? 'アクセス制御' : 'Access control', 'RULES'],
 ] as const;
+const hero = screenshotById['console-services'];
+const heroAvailable = Boolean(hero?.available);
 ---
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero" id="hero" aria-labelledby="hero-title">
   <div class="shell hero-grid">
     <div class="hero-copy">
       <p class="eyebrow"><span class="signal"></span>{ui.independent[locale]}</p>
@@ -28,31 +31,53 @@ const consoleRows = [
       <a class="technical-link" href="#infrastructure-engine"><Icon name="waypoints" size={17} />{ui.engine[locale]}</a>
     </div>
     <figure class="hero-visual">
-      <div class="schematic" role="img" aria-label={ja ? 'CloudLab管理コンソールから、QEMU仮想マシン、仮想ネットワーク、アクセス制御を管理する構成の概念図。' : 'Conceptual CloudLab console linked to QEMU virtual machines, virtual networks and access controls.'}>
-        <div class="schematic-label"><Icon name="waypoints" size={14} /> {ja ? 'ローカル基盤・概念図' : 'LOCAL INFRASTRUCTURE · CONCEPT'}</div>
-        <div class="console">
-          <div class="console-bar"><span class="window-lights"><i></i><i></i><i></i></span><b>CloudLab / Console</b><span class="console-local">LOCAL</span></div>
-          <div class="console-inner">
-            <aside class="console-sidebar"><span class="console-brand"><Icon name="cloud" size={16} /></span><Icon name="layers" size={15} /><Icon name="network" size={15} /><Icon name="shield" size={15} /></aside>
-            <div class="console-content">
-              <div class="console-title"><div><span>CONTROL PLANE</span><b>{ja ? 'インフラリソース' : 'Infrastructure resources'}</b></div><Icon name="boxes" size={24} /></div>
-              <div class="console-rows">
-                {consoleRows.map(([icon, label, title, tag]) => <div class="console-row"><Icon name={icon} size={15} /><b>{label}</b><span>{title}</span><small>{tag}</small></div>)}
+      {heroAvailable ? (
+        <div class="schematic">
+          <div class="schematic-label"><Icon name="waypoints" size={14} /> {ja ? '実際の管理コンソール' : 'ACTUAL CONSOLE SCREEN'}</div>
+          <div class="console shot-frame">
+            <div class="console-bar"><span class="window-lights"><i></i><i></i><i></i></span><b>CloudLab / Console</b><span class="console-local">LOCAL</span></div>
+            <a class="screenshot-link" data-screenshot href={urlFor(`screenshots/${hero.filename}`)} data-title={hero.title[locale]}>
+              <img src={urlFor(`screenshots/${hero.filename}`)} alt={hero.alt?.[locale] ?? hero.description[locale]} loading="eager" decoding="async" width="1903" height="895" />
+              <span class="expand-icon"><Icon name="expand" size={16} /></span>
+            </a>
+          </div>
+          <svg class="hero-wires" viewBox="0 0 600 65" preserveAspectRatio="none">
+            <path d="M300 0v28H101v37m199-37v37m0-37h199v37" />
+            <circle cx="300" cy="28" r="4"/><circle cx="101" cy="64" r="3"/><circle cx="300" cy="64" r="3"/><circle cx="499" cy="64" r="3"/>
+          </svg>
+          <div class="hero-nodes">
+            <div><Icon name="server" size={19} /><b>{ja ? 'コンピュート' : 'Compute'}</b><small>QEMU VM</small></div>
+            <div><Icon name="network" size={19} /><b>{ja ? 'ネットワーク' : 'Network'}</b><small>VPC / CIDR</small></div>
+            <div><Icon name="shield" size={19} /><b>{ja ? 'セキュリティ' : 'Security'}</b><small>{ja ? 'アクセス制御' : 'Access rules'}</small></div>
+          </div>
+        </div>
+      ) : (
+        <div class="schematic" role="img" aria-label={ja ? 'CloudLab管理コンソールから、QEMU仮想マシン、仮想ネットワーク、アクセス制御を管理する構成の概念図。' : 'Conceptual CloudLab console linked to QEMU virtual machines, virtual networks and access controls.'}>
+          <div class="schematic-label"><Icon name="waypoints" size={14} /> {ja ? 'ローカル基盤・概念図' : 'LOCAL INFRASTRUCTURE · CONCEPT'}</div>
+          <div class="console">
+            <div class="console-bar"><span class="window-lights"><i></i><i></i><i></i></span><b>CloudLab / Console</b><span class="console-local">LOCAL</span></div>
+            <div class="console-inner">
+              <aside class="console-sidebar"><span class="console-brand"><Icon name="cloud" size={16} /></span><Icon name="layers" size={15} /><Icon name="network" size={15} /><Icon name="shield" size={15} /></aside>
+              <div class="console-content">
+                <div class="console-title"><div><span>CONTROL PLANE</span><b>{ja ? 'インフラリソース' : 'Infrastructure resources'}</b></div><Icon name="boxes" size={24} /></div>
+                <div class="console-rows">
+                  {consoleRows.map(([icon, label, title, tag]) => <div class="console-row"><Icon name={icon} size={15} /><b>{label}</b><span>{title}</span><small>{tag}</small></div>)}
+                </div>
               </div>
             </div>
           </div>
+          <svg class="hero-wires" viewBox="0 0 600 65" preserveAspectRatio="none">
+            <path d="M300 0v28H101v37m199-37v37m0-37h199v37" />
+            <circle cx="300" cy="28" r="4"/><circle cx="101" cy="64" r="3"/><circle cx="300" cy="64" r="3"/><circle cx="499" cy="64" r="3"/>
+          </svg>
+          <div class="hero-nodes">
+            <div><Icon name="server" size={19} /><b>{ja ? 'コンピュート' : 'Compute'}</b><small>QEMU VM</small></div>
+            <div><Icon name="network" size={19} /><b>{ja ? 'ネットワーク' : 'Network'}</b><small>VPC / CIDR</small></div>
+            <div><Icon name="shield" size={19} /><b>{ja ? 'セキュリティ' : 'Security'}</b><small>{ja ? 'アクセス制御' : 'Access rules'}</small></div>
+          </div>
         </div>
-        <svg class="hero-wires" viewBox="0 0 600 65" preserveAspectRatio="none">
-          <path d="M300 0v28H101v37m199-37v37m0-37h199v37" />
-          <circle cx="300" cy="28" r="4"/><circle cx="101" cy="64" r="3"/><circle cx="300" cy="64" r="3"/><circle cx="499" cy="64" r="3"/>
-        </svg>
-        <div class="hero-nodes">
-          <div><Icon name="server" size={19} /><b>{ja ? 'コンピュート' : 'Compute'}</b><small>QEMU VM</small></div>
-          <div><Icon name="network" size={19} /><b>{ja ? 'ネットワーク' : 'Network'}</b><small>VPC / CIDR</small></div>
-          <div><Icon name="shield" size={19} /><b>{ja ? 'セキュリティ' : 'Security'}</b><small>{ja ? 'アクセス制御' : 'Access rules'}</small></div>
-        </div>
-      </div>
-      <figcaption><span class="caption-line"></span>{ui.preview[locale]}</figcaption>
+      )}
+      <figcaption><span class="caption-line"></span>{heroAvailable ? ui.preview[locale] : (ja ? 'コンソールのイメージ図' : 'Illustrative console preview')}</figcaption>
     </figure>
   </div>
 </section>

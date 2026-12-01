@@ -1,19 +1,16 @@
 ---
-import { availableScreenshots } from '../content/showcase';
-import { urlFor, type Locale } from '../i18n';
+// Screenshots are embedded directly in their relevant technical sections (Hero, Infrastructure Engine
+// domains) rather than duplicated in a gallery here. This renders a compact index linking to each one.
+import { evidenceLocations } from '../content/showcase';
+import type { Locale } from '../i18n';
 import Icon from './Icon.astro';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
 ---
-<div class="showcase-grid">
-  {availableScreenshots.map((shot) => {
-    const alt = shot.alt?.[locale] ?? shot.description[locale];
-    return <figure class="showcase-card" id={shot.id}>
-      <a class="screenshot-link" href={urlFor(`screenshots/${shot.filename}`)} data-screenshot data-title={shot.title[locale]}>
-        <img src={urlFor(`screenshots/${shot.filename}`)} alt={alt} loading="lazy" decoding="async" />
-        <span class="expand-icon"><Icon name="expand" size={18} /></span>
-      </a>
-      <figcaption><strong>{shot.title[locale]}</strong><p>{shot.description[locale]}</p></figcaption>
-    </figure>;
-  })}
-</div>
+<nav class="evidence-index">
+  <ul>
+    {evidenceLocations.map(location => (
+      <li><a href={`#${location.anchor}`}><Icon name={location.icon} size={17} />{location.label[locale]}</a></li>
+    ))}
+  </ul>
+</nav>

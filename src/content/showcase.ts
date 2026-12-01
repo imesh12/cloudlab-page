@@ -10,11 +10,16 @@ export interface Screenshot {
 }
 
 const slots = [
+  ['console-services', 'Services catalog', 'サービスカタログ', 'The full CloudLab service catalog, opened from the console header.', 'コンソールヘッダーから開くCloudLabのサービスカタログ全体。'],
   ['console-home', 'Management console', '管理コンソール', 'Service entry points and infrastructure overview.', 'サービスへの入口とインフラ構成の概要。'],
   ['ec2-dashboard', 'EC2 dashboard', 'EC2ダッシュボード', 'Compute resource summary and common actions.', 'コンピュートリソースの概要と主要操作。'],
   ['ec2-instances', 'EC2 instances', 'EC2インスタンス', 'Instance inventory and state columns.', 'インスタンス一覧と状態列。'],
-  ['ec2-launch-instance', 'Launch instance workflow', 'インスタンス起動フロー', 'Instance configuration and launch settings.', 'インスタンスの構成と起動設定。'],
+  ['ec2-launch-instance', 'Launch instance — choose a machine image', 'インスタンス起動 — マシンイメージの選択', 'Selecting a CloudLab-local machine image from the Quick Start catalog.', 'Quick Startカタログからローカルのマシンイメージを選択する画面。'],
+  ['ec2-launch-configuration', 'Launch instance — review configuration', 'インスタンス起動 — 構成の確認', 'The complete instance configuration — image, type, key pair, network and storage — before launch.', 'イメージ・インスタンスタイプ・キーペア・ネットワーク・ストレージなど、起動前のインスタンス構成全体。'],
   ['ec2-instance-details', 'Instance details', 'インスタンス詳細', 'Instance identity, state and network relationships.', 'インスタンスの識別情報、状態、ネットワークとの関係。'],
+  ['ec2-ami-catalog', 'AMI Catalog', 'AMIカタログ', 'Registered local machine images, filterable by operating system, architecture and state.', 'OS・アーキテクチャ・状態で絞り込める、登録済みのローカルマシンイメージ一覧。'],
+  ['ec2-key-pairs', 'Key Pairs', 'キーペア', 'Registered SSH key pairs, listed by fingerprint and public key only.', 'フィンガープリントと公開鍵のみで一覧表示される、登録済みのSSHキーペア。'],
+  ['ec2-create-key-pair', 'Create key pair', 'キーペアの作成', 'Naming a new key pair and choosing its type (ED25519 or RSA).', '新しいキーペアの名前と種類（ED25519またはRSA）を指定する画面。'],
   ['vpc-dashboard', 'VPC dashboard', 'VPCダッシュボード', 'Virtual network resources and navigation.', '仮想ネットワークのリソースとナビゲーション。'],
   ['vpc-subnets', 'Subnets', 'サブネット', 'Address ranges and parent VPC associations.', 'アドレス範囲と所属VPC。'],
   ['vpc-route-tables', 'Route tables', 'ルートテーブル', 'Destination and routing target configuration.', '宛先とルートターゲットの設定。'],
@@ -25,7 +30,17 @@ const slots = [
   ['vpc-reachability', 'Reachability analysis', '到達性分析', 'Configuration path and validation outcomes.', '構成上の経路と検証結果。'],
 ];
 
-const approvedScreenshots = new Set<string>([]);
+// Approved for public display in portfolio v1.3.0: real CloudLab console captures, privacy-reviewed.
+// All other slots stay defined (future candidates) but unapproved, per documentation/SCREENSHOT_GUIDE.md.
+const approvedScreenshots = new Set<string>([
+  'console-services',
+  'ec2-launch-instance',
+  'ec2-launch-configuration',
+  'ec2-ami-catalog',
+  'ec2-key-pairs',
+  'ec2-create-key-pair',
+  'vpc-dashboard',
+]);
 
 export const screenshots: Screenshot[] = slots.map(([id, en, ja, descEn, descJa]) => ({
   id, filename: `${id}.webp`, title: bi(en, ja), description: bi(descEn, descJa), available: approvedScreenshots.has(id),
@@ -36,3 +51,19 @@ export const screenshots: Screenshot[] = slots.map(([id, en, ja, descEn, descJa]
 import { existsSync } from 'node:fs';
 export const availableScreenshots = screenshots.filter(shot => shot.available && existsSync(`public/screenshots/${shot.filename}`));
 export const hasApprovedScreenshots = availableScreenshots.length > 0;
+
+// Convenience lookup used by sections that embed one specific approved screenshot inline
+// (Hero, Infrastructure Engine domains) instead of in a gallery.
+export const screenshotById: Record<string, Screenshot> = Object.fromEntries(screenshots.map(shot => [shot.id, shot]));
+
+// Where each embedded screenshot actually lives on the page. Drives the compact "Showcase" evidence index
+// (Showcase.astro) so the index can link to the primary location instead of duplicating the image.
+export interface EvidenceLocation { anchor: string; icon: 'monitor' | 'cpu' | 'disk' | 'network' | 'shield'; label: ReturnType<typeof bi>; ids: readonly string[]; }
+const allEvidenceLocations: EvidenceLocation[] = [
+  { anchor: 'hero', icon: 'monitor', label: bi('Management console', '管理コンソール'), ids: ['console-services'] },
+  { anchor: 'launch-workflow', icon: 'cpu', label: bi('Launch instance workflow', 'インスタンス起動フロー'), ids: ['ec2-launch-instance', 'ec2-launch-configuration'] },
+  { anchor: 'ami-catalog-shot', icon: 'disk', label: bi('AMI catalog', 'AMIカタログ'), ids: ['ec2-ami-catalog'] },
+  { anchor: 'vpc-dashboard-shot', icon: 'network', label: bi('VPC dashboard', 'VPCダッシュボード'), ids: ['vpc-dashboard'] },
+  { anchor: 'key-pair-management', icon: 'shield', label: bi('Key pair management', 'キーペア管理'), ids: ['ec2-key-pairs', 'ec2-create-key-pair'] },
+];
+export const evidenceLocations: EvidenceLocation[] = allEvidenceLocations.filter(location => location.ids.every(id => approvedScreenshots.has(id)));

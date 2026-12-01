@@ -1,6 +1,6 @@
 # CloudLab — Local Cloud Infrastructure Platform (engineering portfolio)
 
-Portfolio version **1.2.1** · see the [changelog](CHANGELOG.md). This version describes the portfolio website only and is separate from CloudLab application development phases.
+Portfolio version **1.3.0** · see the [changelog](CHANGELOG.md). This version describes the portfolio website only and is separate from CloudLab application development phases.
 
 CloudLab is an independent infrastructure engineering project working toward AWS compatibility through local virtualization, networking, security and infrastructure management. It implements selected AWS-inspired resource models and operational workflows, with the long-term objective of deploying locally designed infrastructure into real AWS environments.
 
@@ -41,7 +41,7 @@ Astro renders two static HTML routes in `dist/`. TypeScript holds paired content
 | `src/pages/` | Japanese and English route entry points |
 | `src/components/` and `src/layouts/` | Shared portfolio, diagrams and page metadata |
 | `src/content/` and `src/i18n/` | Bilingual data and project configuration. `src/content/status.ts` is the single source of truth for implementation statuses |
-| `public/screenshots/` | Sanitized and approved WebP captures. The gallery appears only when approved images exist |
+| `public/screenshots/` | Sanitized and approved WebP captures. 7 real console screenshots are currently approved and embedded directly in their relevant sections (Hero, Infrastructure Engine); the Showcase section becomes a compact evidence index to those locations only once an approved screenshot exists |
 | `public/branding/` | Original social artwork and sharing image |
 | `.github/workflows/deploy.yml` | Manual GitHub Pages publication workflow |
 

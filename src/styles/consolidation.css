@@ -1,5 +1,6 @@
 /* v1.2.1 consolidation: shared status legend, merged service view, Infrastructure Engine domains,
-   compact guest catalog, conditional showcase note, Japanese typography. Loaded last. */
+   compact guest catalog, conditional showcase note, Japanese typography.
+   v1.3.0: real console screenshots embedded in-section, compact showcase evidence index. Loaded last. */
 
 /* ---- Status system ---- */
 .status { font-size: .78rem; }
@@ -44,10 +45,10 @@
 .band-surface { background: #0d1726; border-block: 1px solid #223146; }
 .engine-status-note { max-width: 62rem; margin: 6px 0 18px; color: var(--color-muted); font-size: .93rem; }
 .engine-index { position: sticky; top: var(--header-height); z-index: 4; margin-bottom: 8px; padding: 10px 0; background: #0d1726f5; border-bottom: 1px solid #223146; }
-.engine-index ul { display: flex; flex-wrap: wrap; gap: 7px; }
-.engine-index a { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 5px 12px; border: 1px solid #384a61; border-radius: 6px; background: #121e2f; color: #c3d0e0; font-size: .86rem; font-weight: 650; }
-.engine-index a svg { color: var(--color-cool); }
-.engine-index a:hover { border-color: #ae7845; color: var(--color-accent); }
+.engine-index ul, .evidence-index ul { display: flex; flex-wrap: wrap; gap: 7px; }
+.engine-index a, .evidence-index a { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 5px 12px; border: 1px solid #384a61; border-radius: 6px; background: #121e2f; color: #c3d0e0; font-size: .86rem; font-weight: 650; }
+.engine-index a svg, .evidence-index a svg { color: var(--color-cool); }
+.engine-index a:hover, .evidence-index a:hover { border-color: #ae7845; color: var(--color-accent); }
 .engine-domain { margin-top: 40px; padding-top: 30px; border-top: 1px solid var(--color-line); scroll-margin-top: calc(var(--header-height) + 74px); }
 .engine-domain [id] { scroll-margin-top: calc(var(--header-height) + 84px); }
 .engine-index + .engine-domain { margin-top: 24px; border-top: 0; padding-top: 12px; }
@@ -135,4 +136,29 @@
 }
 @media (max-width: 850px) {
   .responsibility-grid:has(> .responsibility-card:nth-child(2)) { grid-template-columns: 1fr; }
+}
+
+/* ---- Real console screenshots (v1.3.0) ---- */
+.shot-frame { border: 1px solid #354a65; border-radius: 10px; overflow: hidden; background: #0b1626; box-shadow: 0 10px 26px #04091150; scroll-margin-top: calc(var(--header-height) + 24px); }
+.shot-frame-bar { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 6px 12px; background: #1a293e; border-bottom: 1px solid #35475e; font: .72rem var(--font-mono); color: #d1dceb; }
+.shot-frame .screenshot-link { position: relative; display: block; }
+.shot-frame .screenshot-link img { display: block; width: 100%; height: auto; }
+.shot-frame .expand-icon { position: absolute; bottom: 8px; right: 8px; padding: 5px; border-radius: 4px; background: #0a1322; color: #d1dceb; }
+.shot-frame figcaption { padding: 12px 14px 14px; border-top: 1px solid var(--color-line); }
+.shot-frame figcaption p { margin-top: 2px; font-size: .9rem; color: var(--color-muted); }
+.hero-visual .shot-frame { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.hero-visual .shot-frame .screenshot-link:focus-visible { outline-offset: -3px; }
+
+.shot-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
+.shot-step { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; font-size: .92rem; font-weight: 650; color: #d3e4f8; }
+.shot-step .milestone { display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; border: 1px solid #65513e; border-radius: 6px; background: #30271f; color: var(--color-accent); font: 700 .74rem var(--font-mono); }
+
+.shot-split { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 16px; }
+.shot-split-copy .engine-title { margin-bottom: 8px; }
+.shot-split-copy .hero-tags { margin-top: 12px; }
+
+.evidence-index ul { margin: 0; }
+
+@media (max-width: 780px) {
+  .shot-pair, .shot-split { grid-template-columns: 1fr; }
 }

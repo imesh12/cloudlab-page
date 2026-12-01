@@ -1,0 +1,34 @@
+---
+// A real CloudLab console capture, framed consistently with the hero's browser chrome and wired into
+// the existing accessible full-size viewer (src/scripts/interactions.ts) via the shared [data-screenshot]
+// contract — no new viewer, no new dependency. Renders nothing if the screenshot id is not approved.
+import { screenshotById } from '../content/showcase';
+import { urlFor, type Locale } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  locale: Locale;
+  frameLabel?: string;
+  eager?: boolean;
+  anchorId?: string;
+}
+const { id, locale, frameLabel, eager = false, anchorId } = Astro.props;
+const shot = screenshotById[id];
+const available = Boolean(shot?.available);
+---
+{available && (
+  <figure class="shot-frame" id={anchorId}>
+    {frameLabel && (
+      <div class="shot-frame-bar">
+        <span class="window-lights"><i></i><i></i><i></i></span>
+        <b>{frameLabel}</b>
+      </div>
+    )}
+    <a class="screenshot-link" data-screenshot href={urlFor(`screenshots/${shot.filename}`)} data-title={shot.title[locale]}>
+      <img src={urlFor(`screenshots/${shot.filename}`)} alt={shot.alt?.[locale] ?? shot.description[locale]} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <span class="expand-icon"><Icon name="expand" size={16} /></span>
+    </a>
+    <figcaption><strong>{shot.title[locale]}</strong><p>{shot.description[locale]}</p></figcaption>
+  </figure>
+)}

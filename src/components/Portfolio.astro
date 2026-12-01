@@ -68,7 +68,7 @@ const scope = [
 
     {hasApprovedScreenshots
       ? <section class="section shell" id="showcase" aria-labelledby="showcase-heading">
-          <SectionHeading id="showcase-heading" label={sectionLabel.showcase} title={ja ? '管理コンソールの画面' : 'Console showcase'} description={ja ? '管理コンソールの主要な画面です。公開許諾を得た画面のみ掲載しています。' : 'Key console workflows. Only approved captures are shown.'} />
+          <SectionHeading id="showcase-heading" label={sectionLabel.showcase} title={ja ? '画面キャプチャの一覧' : 'Screenshot index'} description={ja ? '実際のコンソール画面は、公開許諾を得たものを上記の各セクションに掲載しています。ここでは該当箇所へのリンクをまとめています。' : 'Approved real console captures appear throughout the sections above. These links jump to each one.'} />
           <Showcase locale={locale} />
         </section>
       : <aside class="evidence-note shell" id="evidence" aria-labelledby="evidence-title">

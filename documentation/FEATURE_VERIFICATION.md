@@ -2,7 +2,7 @@
 
 This portfolio uses the supplied development history. Verifying current behavior will require separately authorized access to the application source and an isolated runtime environment.
 
-## Positioning (portfolio V1.2.1)
+## Positioning (portfolio V1.3.0)
 
 - **Long-term objective:** AWS compatibility.
 - **Current implementation:** selected AWS-inspired resource models and operational workflows. Use "AWS-inspired" for what exists today; use "AWS compatibility" only for the objective.
@@ -26,6 +26,17 @@ This portfolio uses the supplied development history. Verifying current behavior
 | Image catalog and guest disks | AMI-style catalog and disk workflows describe a conceptual design. QCOW2 and RAW are disk formats. ISO is installation media | Check catalog metadata, supported formats, per-instance allocation, qemu-img calls, backing dependencies and initialization integration | Verify installer and base-image boot, disk persistence, independent writes, cloud-init where supported and safe image retirement |
 | Target operating systems and custom images | Listings show intended workloads. Individual images and exact versions are pending verification | Record approved image source and redistribution rights, checksum, CPU architecture, firmware and host/device prerequisites | Record OS version, image version, launch path, boot and storage/network checks, plus limitations. Verify Windows licensing and commercial subscriptions or entitlements |
 | Image migration and infrastructure portability | Local image migration and CloudFormation export are future objectives | Check AWS import requirements, guest drivers, rights and resource mappings | Validate conversion or import separately from CloudFormation template generation and deployment |
+
+## Screenshot evidence (v1.3.0)
+
+v1.3.0 embeds 7 real CloudLab console screenshots (see `documentation/SCREENSHOT_GUIDE.md` for the list and their locations). Screenshot evidence is a third, separate attribute from the two status axes below — it confirms that a management or configuration screen exists and renders as shown, nothing more. It is not read as, and must never be used to promote, a `model` or `runtime` status:
+
+- The launch-instance screenshots confirm the configuration workflow exists; they do not confirm a guest actually booted, so EC2-style compute's `runtime` stays as recorded below — the screenshot does not add verification beyond what source review already found.
+- The AMI catalog screenshot confirms registered image metadata and catalog display; it does not confirm a successful boot or a verified network path for either listed image.
+- The VPC dashboard screenshot confirms the management UI and resource counts; it does not confirm packet forwarding or isolation, so VPC, Subnets, Route tables, Internet Gateway, NAT Gateway and Security Groups keep their existing `runtime: pending-verification` entries unchanged.
+- The key-pair screenshots confirm the key management and creation workflow; they do not confirm a successful SSH session or security-group rule enforcement.
+
+No row in the resource-statuses table below changed as a result of adding these screenshots.
 
 ## Status model
 
@@ -52,7 +63,7 @@ A resource can be recorded as a model while its runtime is pending verification.
 
 Technology-level keys (`recorded`, `partially-implemented`, `pending-verification`, `architectural-reference`, `planned`) are used by the Engine details, the AWS-concept tables and the guest catalog. They share the label table above.
 
-### Resource statuses (V1.2.1)
+### Resource statuses (V1.3.0, unchanged from V1.2.1)
 
 | Resource | Model | Runtime | Runtime boundary |
 | --- | --- | --- | --- |

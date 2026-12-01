@@ -12,11 +12,13 @@ import SectionHeading from './SectionHeading.astro';
 import InfrastructureDetails from './InfrastructureDetails.astro';
 import InfrastructureMapping from './InfrastructureMapping.astro';
 import OperatingSystems from './OperatingSystems.astro';
+import ConsoleShot from './ConsoleShot.astro';
 
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const ja = locale === 'ja';
 const domainIcons = { compute: 'cpu', images: 'disk', linux: 'network', security: 'shield', control: 'braces' } as const;
+const vpcChips = ['VPC', 'Subnets', 'Route tables', 'Internet Gateway', 'NAT Gateway', 'Security groups'];
 ---
 <section class="section shell" id="infrastructure-engine" aria-labelledby="infrastructure-engine-heading">
   <SectionHeading id="infrastructure-engine-heading" label={ui.engine[locale]} title={t.title[locale]} description={t.intro[locale]} />
@@ -62,14 +64,62 @@ const domainIcons = { compute: 'cpu', images: 'disk', linux: 'network', security
           </div>
         </div>
       </article>
+      <section class="engine-detail launch-workflow" id="launch-workflow" aria-labelledby="launch-workflow-heading">
+        <header>
+          <h4 class="engine-title" id="launch-workflow-heading">{ja ? '実際のコンソールでの起動フロー' : 'A real launch workflow'}</h4>
+          <p>{ja ? '実際のコンソールでインスタンスを起動する様子です。マシンイメージの選択から、起動前の構成確認まで。これは設定画面の確認であり、ゲストの起動やネットワーク到達性そのものを証明するものではありません。' : 'Launching an instance in the actual console, from image selection to the pre-launch configuration review. This demonstrates the configuration workflow; it does not by itself confirm guest boot or network connectivity.'}</p>
+        </header>
+        <div class="shot-pair">
+          <div>
+            <p class="shot-step"><span class="milestone">01</span>{ja ? 'マシンイメージの選択' : 'Choose a machine image'}</p>
+            <ConsoleShot id="ec2-launch-instance" locale={locale} frameLabel="CloudLab / Launch instance" />
+          </div>
+          <div>
+            <p class="shot-step"><span class="milestone">02</span>{ja ? '構成の確認と起動' : 'Review configuration and launch'}</p>
+            <ConsoleShot id="ec2-launch-configuration" locale={locale} frameLabel="CloudLab / Launch instance" />
+          </div>
+        </div>
+      </section>
       <InfrastructureDetails kind="provisioning" locale={locale} />
     </>}
     {domain === 'images' && <>
       <OperatingSystems locale={locale} />
+      <section class="engine-detail" aria-labelledby="ami-catalog-heading">
+        <header>
+          <h4 class="engine-title" id="ami-catalog-heading">{ja ? 'マシンイメージカタログ' : 'The machine image catalog'}</h4>
+          <p>{ja ? '2件のローカルマシンイメージが登録され、Availableと表示されています（Kali LinuxのカスタムQEMUイメージとUbuntu 24.04 WSLイメージ）。カタログの在庫表示は登録イメージのメタデータを示すものであり、ゲストの起動成功やネットワーク到達性の確認を意味しません。' : 'Two local machine images are registered and shown as Available: a custom Kali Linux QEMU image and an Ubuntu 24.04 WSL image. Catalog availability reflects registered image metadata; it does not confirm a successful guest boot or verified network connectivity.'}</p>
+        </header>
+        <ConsoleShot id="ec2-ami-catalog" locale={locale} frameLabel="CloudLab / AMI Catalog" anchorId="ami-catalog-shot" />
+      </section>
       <InfrastructureDetails kind="machine" locale={locale} />
     </>}
-    {domain === 'linux' && <InfrastructureDetails kind="linux" locale={locale} />}
-    {domain === 'security' && <p class="domain-link">{ja ? 'セキュリティの構成図と検証範囲は' : 'The security architecture diagram and validation scope are in '}<a class="inline-link" href="#security">{ja ? 'アーキテクチャ' : 'Architecture'}</a>{ja ? 'にあります。' : '.'}</p>}
+    {domain === 'linux' && <>
+      <section class="engine-detail shot-split-section" aria-labelledby="vpc-dashboard-heading">
+        <div class="shot-split">
+          <ConsoleShot id="vpc-dashboard" locale={locale} frameLabel="CloudLab / VPC" anchorId="vpc-dashboard-shot" />
+          <div class="shot-split-copy">
+            <h4 class="engine-title" id="vpc-dashboard-heading">{ja ? 'VPCダッシュボード' : 'The VPC dashboard'}</h4>
+            <p>{ja ? 'VPC・サブネット・ルートテーブル・ゲートウェイ・セキュリティグループの登録状況が一覧できます。画面内の注記のとおり、ローカルのVPCとセキュリティグループはDockerネットワークとポート公開ポリシーでAWSの挙動を模したものであり、パケットレベルのAWSネットワーキングではありません。ダッシュボードの表示は管理UIとリソース数を示すものであり、それ自体はパケット転送やネットワーク分離を証明しません。' : "Registered VPCs, subnets, route tables, gateways and security groups, all in one view. As the console itself notes, CloudLab's local VPC and security groups simulate AWS behavior using Docker networks and a port-publishing policy — not packet-level AWS networking. Dashboard availability confirms the management UI and resource counts; it does not, by itself, confirm packet forwarding or network isolation."}</p>
+            <ul class="hero-tags">{vpcChips.map(chip => <li>{chip}</li>)}</ul>
+            <p class="domain-link">{ja ? '仮想ネットワークのアーキテクチャ図は' : 'The virtual network architecture diagram is in '}<a class="inline-link" href="#network">{ja ? 'アーキテクチャ' : 'Architecture'}</a>{ja ? 'にあります。' : '.'}</p>
+          </div>
+        </div>
+      </section>
+      <InfrastructureDetails kind="linux" locale={locale} />
+    </>}
+    {domain === 'security' && <>
+      <section class="engine-detail" id="key-pair-management" aria-labelledby="key-pair-management-heading">
+        <header>
+          <h4 class="engine-title" id="key-pair-management-heading">{ja ? 'キーペア管理' : 'Key pair management'}</h4>
+          <p>{ja ? 'キーペアページには、登録済みのED25519キーペアがSHA-256フィンガープリントと公開鍵のみで一覧表示されます。秘密鍵のバイト列はレジストリに保存されません。キーペア作成ダイアログでは、名前の指定とキー種別（ED25519またはRSA）の選択ができます。これらの画面はキー管理と作成を示すものであり、SSH接続の成功やセキュリティグループのルール適用そのものを証明するものではありません。' : 'The Key Pairs page lists registered ED25519 key pairs by SHA-256 fingerprint and public key only — private key bytes are never stored in the registry. The Create key pair dialog lets an operator name a new pair and choose its type (ED25519 or RSA). These screens show key management and creation; they do not demonstrate a successful SSH connection or confirm security-group rule enforcement, which are evaluated separately.'}</p>
+        </header>
+        <div class="shot-pair">
+          <ConsoleShot id="ec2-key-pairs" locale={locale} frameLabel="CloudLab / Key Pairs" />
+          <ConsoleShot id="ec2-create-key-pair" locale={locale} frameLabel="CloudLab / Key Pairs" />
+        </div>
+      </section>
+      <p class="domain-link">{ja ? 'セキュリティの構成図と検証範囲は' : 'The security architecture diagram and validation scope are in '}<a class="inline-link" href="#security">{ja ? 'アーキテクチャ' : 'Architecture'}</a>{ja ? 'にあります。' : '.'}</p>
+    </>}
     {domain === 'control' && <details class="stack-details">
       <summary><strong>{ja ? '技術スタックと役割' : 'Technology stack and roles'}</strong><Icon name="chevron" size={16} /></summary>
       <div class="tech-grid">{technologies.map(([group, tools]) => <article class="tech-card">

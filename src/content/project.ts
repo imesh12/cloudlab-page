@@ -33,7 +33,7 @@ export const ui = {
   capabilities: bi('Explore AWS resources', 'AWSリソースを見る'),
   heroRole: bi('Designed and directed by one infrastructure engineer. Implementation is AI-assisted.', '設計と開発の方針は開発者1名が担い、実装にはAIを活用しています。'),
   engine: bi('Infrastructure Engine', '基盤技術'),
-  preview: bi('Illustrative console preview', 'コンソールのイメージ図'),
+  preview: bi('Actual CloudLab management console', 'CloudLab 管理コンソールの実装画面'),
   skip: bi('Skip to content', '本文に移動'),
   nav: bi('Main navigation', 'メインナビゲーション'),
   footerNav: bi('Footer navigation', 'フッターナビゲーション'),
