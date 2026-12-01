@@ -27,7 +27,7 @@ jobs:
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
           CLOUDLAB_SITE: ${{ vars.CLOUDLAB_SITE }}
-          CLOUDLAB_BASE: ${{ vars.CLOUDLAB_BASE || '/cloudlab-portfolio' }}
+          CLOUDLAB_BASE: ${{ vars.CLOUDLAB_BASE || '/cloudlab-page' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

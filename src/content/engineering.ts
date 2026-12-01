@@ -25,7 +25,7 @@ export const cases: CaseStudy[] = [
     considerations: bi('Requested state may diverge from the hypervisor process after a partial failure.', '処理が途中で失敗すると、要求した状態とハイパーバイザー側の実態に差が生じます。'),
     approach: bi('Coordinate QEMU operations with instance metadata and connectivity setup.', 'QEMUの操作をインスタンス情報の管理と接続設定に連携させます。'),
     value: bi('Makes VM operations traceable from the control plane to the runtime.', '制御プレーンから実行環境まで、VM操作の結果を追跡できます。'),
-    verification: bi('Recorded QEMU work. Test start, stop, restart, termination and recovery paths.', 'QEMU関連の開発記録あり。開始、停止、再起動、終了、復旧経路を要検証。'),
+    verification: bi('Recorded QEMU work. Test start, stop, restart, termination and recovery paths.', 'QEMU関連の開発記録あり。開始、停止、再起動、終了、復旧経路の確認が必要です。'),
   },
   {
     title: bi('NAT route validation', 'NAT向けルートの検証'),
@@ -33,7 +33,7 @@ export const cases: CaseStudy[] = [
     considerations: bi('Target type, resource existence, lifecycle state and ownership all affect validity.', 'ターゲット種別、リソースの存在、状態、所属VPCが妥当性を左右します。'),
     approach: bi('Normalize target types and validate existence, state and VPC consistency.', 'ターゲット種別を正規化し、存在、状態、VPCの整合性を検証します。'),
     value: bi('Surfaces configuration errors before a route is accepted.', 'ルートを受理する前に設定ミスを検出できます。'),
-    verification: bi('Metadata validation is recorded. Actual NAT forwarding requires runtime evidence.', 'メタデータ検証の記録あり。実際のNAT転送は実行環境で要検証。'),
+    verification: bi('Metadata validation is recorded. Actual NAT forwarding requires runtime evidence.', 'メタデータ検証の記録あり。実際のNAT転送は実行環境での確認が必要です。'),
   },
   {
     title: bi('Network reachability evaluation', 'ネットワーク到達性の評価'),
@@ -41,7 +41,7 @@ export const cases: CaseStudy[] = [
     considerations: bi('Subnet routing, NAT state, VPC ownership and gateway attachments can each break the path.', 'サブネットルート、NATの状態、VPCの所属、ゲートウェイのアタッチが経路の成立に影響します。'),
     approach: bi('Evaluate the linked resources and report which prerequisite fails.', '関連リソースをたどって評価し、不足している前提条件を明らかにします。'),
     value: bi('Helps narrow configuration faults before packet-level troubleshooting.', 'パケットレベルの障害解析の前に、構成上の原因を絞り込めます。'),
-    verification: bi('Recorded configuration analysis. Packet-level behavior needs independent tests.', '構成分析の開発記録あり。パケットレベルの動作は別途要検証。'),
+    verification: bi('Recorded configuration analysis. Packet-level behavior needs independent tests.', '構成分析の開発記録あり。パケットレベルの動作は別途確認が必要です。'),
   },
   {
     title: bi('Test-state isolation', 'テスト状態の分離'),
@@ -78,6 +78,7 @@ export const cases: CaseStudy[] = [
 ];
 
 export const quality = {
+  lead: bi('The process favors phased design, isolated test state and independent review.', '段階的な設計、テスト状態の分離、独立したレビューを重視した進め方です。'),
   stages: [
     bi('Phase-based implementation and architecture planning', '段階的な実装とアーキテクチャ設計'),
     bi('Feature isolation and safe state management', '機能の切り分けと安全な状態管理'),
@@ -90,7 +91,7 @@ export const quality = {
 
 export const roadmap: { title: Localized; items: Localized; status: Status }[] = [
   { title: bi('Platform foundation', 'プラットフォーム基盤'), items: bi('AWS-inspired console, resource models, compute management and virtualization integration.', 'AWSを参考にした管理コンソール、リソースモデル、コンピュート管理、仮想化との連携。'), status: 'recorded' },
-  { title: bi('Virtual networking', '仮想ネットワーク'), items: bi('VPC, subnets, route tables, Internet Gateway, Elastic IP and NAT metadata and route evaluation.', 'VPC、サブネット、ルートテーブル、Internet Gateway、Elastic IP、NATのメタデータとルート評価。'), status: 'recorded' },
+  { title: bi('Virtual networking', '仮想ネットワーク'), items: bi('Resource models for VPC, subnets, route tables, Internet Gateway, Elastic IP and NAT metadata and route evaluation. Runtime forwarding is not verified.', 'VPC、サブネット、ルートテーブル、Internet Gateway、Elastic IP、NATのメタデータとルート評価のリソースモデル。実行時の転送は確認されていません。'), status: 'recorded' },
   { title: bi('Security and reliability', 'セキュリティと信頼性'), items: bi('Security group runtime behavior, resource associations, test-state isolation and dependency-safe operations.', 'セキュリティグループの実行時の挙動、リソースの関連付け、テスト状態の分離、安全な依存リソース操作。'), status: 'developing' },
   { title: bi('Advanced networking', '高度なネットワーク機能'), items: bi('Network ACLs, VPC Endpoints, Transit Gateway and expanded connectivity.', 'Network ACL、VPC Endpoint、Transit Gateway、接続機能の拡張。'), status: 'planned' },
   { title: bi('Infrastructure orchestration', 'インフラ構成管理'), items: bi('Load balancing, Auto Scaling and expanded CloudFormation integration.', '負荷分散、Auto Scaling、CloudFormation連携の拡張。'), status: 'planned' },

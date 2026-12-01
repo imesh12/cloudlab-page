@@ -1,39 +1,17 @@
 import { bi, type Localized } from '../i18n';
 
-export const technologyStatuses = {
-  recorded: bi('Recorded in development history', '開発履歴で確認済み'),
-  'partially-implemented': bi('Partially implemented', '一部実装済み'),
-  'pending-verification': bi('Pending verification', '実装確認待ち'),
-  'architectural-reference': bi('Architectural reference', '関連技術'),
-  planned: bi('Planned', '開発予定'),
-} as const;
-export type TechnologyStatus = keyof typeof technologyStatuses;
+import { technologyStatuses, resourceStatus, type TechnologyStatus } from './status';
+export { technologyStatuses };
+export type { TechnologyStatus };
 
 export const infrastructure = {
   title: bi('Infrastructure Engine', 'インフラ基盤・使用技術'),
-  intro: bi('Follow an EC2-style request from the management console to a QEMU guest, its disk and its network.', 'EC2を参考にしたインスタンス作成が、管理コンソールからQEMUゲスト、仮想ディスク、ネットワークにつながる仕組みを紹介します。'),
-  statusNote: bi('Recorded work comes from the supplied development history. Reference technologies describe possible designs. Dashed technology labels mark candidates whose use needs source or runtime evidence.', '「開発履歴で確認済み」は提供された開発記録に基づきます。「関連技術」は設計の候補です。破線で囲んだ技術は、利用状況をソースや実環境で確認する必要があります。'),
-  overview: bi('Technical Overview', '技術概要'),
-  overviewIntro: bi('Technical interview topics', '技術面談の項目'),
-  interviewSummary: bi('CloudLab is a local infrastructure platform built to explore how cloud resources are provisioned and connected. It models EC2 and VPC workflows with a TypeScript console, QEMU virtual machines, and Linux networking concepts.', 'CloudLabは、クラウドのリソースを作成・接続する仕組みを手元で検証するための基盤です。EC2とVPCを参考に、TypeScriptの管理コンソール、QEMU仮想マシン、Linuxのネットワーク技術を軸に設計しています。'),
-  goal: bi('Long-term goal', '長期目標'),
-  interviewGoal: bi('Validate local resource definitions and export supported configurations to AWS CloudFormation.', 'ローカルで定義したリソースを検証し、対応する構成をAWS CloudFormation向けに出力する。'),
+  intro: bi('How an EC2-style request travels from the management console to a QEMU guest, its disk and its network, in five domains.', '管理コンソールでのインスタンス作成が、QEMUゲスト・仮想ディスク・ネットワークにどう反映されるかを、5つの領域に分けて説明します。'),
+  statusNote: bi('Statuses follow the shared legend under Services. Dashed labels are candidate technologies that need source or runtime evidence.', 'ステータスの定義は「サービス」の凡例と共通です。破線のラベルは、ソースや実環境での確認が必要な候補技術です。'),
   expand: bi('Technology and verification details', '使用技術と確認状況の詳細'),
-  mapping: bi('How AWS Concepts Map to Local Infrastructure', 'AWSサービスとローカル基盤技術の対応'),
-  mappingIntro: bi('AWS operates managed services. CloudLab implements or targets selected comparable behaviors with local building blocks, each with its own scope and verification needs.', 'AWSはマネージドサービスとして機能を提供します。CloudLabでは、対応する機能の一部をローカル技術の組み合わせで実装、または設計対象としています。対象範囲と確認状況は項目ごとに異なります。'),
+  mapping: bi('AWS concept to local technology', 'AWSの概念とローカル技術の対応'),
+  mappingIntro: bi("Each row names the AWS concept, CloudLab's approach, the underlying technology and its runtime status.", 'AWSの概念ごとに、CloudLabの方針、基盤となる技術、実行時の確認状況を示します。'),
 };
-
-export const technicalLinks = [
-  ['overview', 'layers', bi('Project overview', 'プロジェクト概要')],
-  ['infrastructure-engine', 'cpu', infrastructure.title],
-  ['compute', 'server', bi('EC2 & virtualization', 'EC2・仮想化')],
-  ['operating-systems', 'disk', bi('AMI & operating systems', 'AMI・ゲストOS')],
-  ['linux-networking', 'network', bi('Linux networking', 'Linuxネットワーク')],
-  ['security', 'shield', bi('Security', 'セキュリティ')],
-  ['aws-comparison', 'layers', bi('AWS comparison', 'AWSとの比較')],
-  ['system', 'boxes', bi('System architecture', 'システムアーキテクチャ')],
-  ['engineering', 'braces', bi('Engineering challenges', '技術課題と設計判断')],
-] as const;
 
 interface Responsibility {
   icon: 'cpu' | 'network' | 'disk' | 'shield' | 'braces' | 'terminal' | 'file';
@@ -52,7 +30,7 @@ export const responsibilities: Responsibility[] = [
     candidates: ['KVM', 'VirtIO'],
     details: [
       ['recorded', bi('QEMU, Linux, WSL2 development and VM lifecycle work. vCPU and memory are instance configuration concepts.', 'QEMU、Linux、WSL2での開発、VMのライフサイクル管理は開発記録にあります。vCPUとメモリはインスタンス構成の項目です。')],
-      ['pending-verification', bi('KVM hardware acceleration, VirtIO device models and accepted CPU/memory profiles depend on host and guest configuration.', 'KVMハードウェアアクセラレーション、VirtIOのデバイス構成、vCPU・メモリの対応プロファイルは、ホストとゲストの条件を含めて要確認です。')],
+      ['pending-verification', bi('KVM hardware acceleration, VirtIO device models and accepted CPU/memory profiles depend on host and guest configuration.', 'KVMハードウェアアクセラレーション、VirtIOのデバイス構成、vCPU・メモリの対応プロファイルは、ホストとゲストの条件を含めて確認が必要です。')],
     ],
   },
   {
@@ -80,7 +58,7 @@ export const responsibilities: Responsibility[] = [
     summary: bi('Separate policy configuration from packet enforcement, and validate resource dependencies before lifecycle changes.', 'ポリシー設定とパケットへの適用を区別し、ライフサイクル操作の前にリソース依存関係を確認します。'),
     technologies: ['Security Groups', 'CLOUDLAB_STATE_DIR'],
     details: [
-      ['partially-implemented', bi('Security group resource work, dependency validation and a test-state isolation approach are recorded. Coverage of safe lifecycle operations varies.', 'セキュリティグループ関連の開発、依存関係の検証、テスト状態の分離方式は開発記録にあります。安全なライフサイクル操作の対象範囲は要確認です。')],
+      ['partially-implemented', bi('Security group resource work, dependency validation and a test-state isolation approach are recorded. Coverage of safe lifecycle operations varies.', 'セキュリティグループ関連の開発、依存関係の検証、テスト状態の分離方式は開発記録にあります。安全なライフサイクル操作の対象範囲は確認が必要です。')],
       ['pending-verification', bi('Network isolation, firewall rule enforcement and packet filtering require dedicated runtime tests.', 'ネットワーク分離、ファイアウォールルールの適用、パケットフィルタリングは実環境でのテストが必要です。')],
     ],
   },
@@ -99,7 +77,7 @@ export const responsibilities: Responsibility[] = [
     candidates: ['VPN', 'WireGuard'],
     details: [
       ['recorded', bi('Public access management and SSH forwarding workflows are documented in development history.', '公開アクセス管理とSSH転送のワークフローは開発記録にあります。')],
-      ['pending-verification', bi('End-to-end SSH reachability, VPN integration and WireGuard tunnel operation still need testing.', 'SSHのエンドツーエンド到達性、VPN連携、WireGuardトンネル動作は要検証です。')],
+      ['pending-verification', bi('End-to-end SSH reachability, VPN integration and WireGuard tunnel operation still need testing.', 'SSHのエンドツーエンド到達性、VPN連携、WireGuardトンネル動作は確認が必要です。')],
     ],
   },
   {
@@ -117,16 +95,16 @@ type Mapping = readonly [
   approach: Localized,
   technology: Localized,
   purpose: Localized,
-  status: TechnologyStatus,
+  status: TechnologyStatus | 'resource',
   marks?: readonly string[],
 ];
-export const mappings: Mapping[] = [
+const rawMappings: Mapping[] = [
   [
     bi('Amazon EC2', 'Amazon EC2'),
     bi('Manage locally hosted Linux guests', 'ローカルのLinuxゲストを管理'),
     bi('QEMU, Linux', 'QEMU、Linux'),
     bi('Provision vCPU, memory and VM lifecycle', 'vCPU・メモリの割り当てとVMのライフサイクル管理'),
-    'recorded',
+    'resource',
     ['QEMU', 'Linux'],
   ],
   [
@@ -163,14 +141,14 @@ export const mappings: Mapping[] = [
     bi('Evaluate local per-instance block storage', 'インスタンス単位のローカルブロックストレージを検討'),
     bi('QEMU virtual block devices and disk images', 'QEMUの仮想ブロックデバイスとディスクイメージ'),
     bi('Store guest filesystem data', 'ゲストのファイルシステムを保持'),
-    'pending-verification',
+    'resource',
   ],
   [
     bi('Amazon VPC', 'Amazon VPC'),
     bi('Model CIDR ranges and resource ownership', 'CIDR範囲とリソースの所属を管理'),
     bi('Linux virtual networking candidates', 'Linuxの仮想ネットワーク機能を候補に'),
     bi('Define an isolated network boundary', 'ネットワークの分離境界を定義'),
-    'partially-implemented',
+    'resource',
     ['Linux'],
   ],
   [
@@ -178,7 +156,7 @@ export const mappings: Mapping[] = [
     bi('Model address ranges and guest placement', 'アドレス範囲とゲスト配置を管理'),
     bi('Virtual segments, bridge or namespaces', '仮想セグメント、ブリッジや名前空間'),
     bi('Group endpoints within a VPC', 'VPC内の接続先を区画化'),
-    'partially-implemented',
+    'resource',
   ],
   [
     bi('Elastic network interface (ENI)', 'Elastic network interface（ENI）'),
@@ -190,37 +168,37 @@ export const mappings: Mapping[] = [
   [
     bi('Route table', 'ルートテーブル'),
     bi('Validate destinations and target relationships', '宛先とターゲットの関係を検証'),
-    bi('Linux routing concepts; kernel rules need verification', 'Linuxルーティングの考え方。カーネルへの反映は要確認'),
+    bi('Linux routing concepts; kernel rules need verification', 'Linuxルーティングの考え方。カーネルへの反映は確認が必要'),
     bi('Decide the next hop for a destination', '宛先ごとの次ホップを選定'),
-    'partially-implemented',
+    'resource',
   ],
   [
     bi('Internet Gateway', 'Internet Gateway'),
     bi('Model attachment and external route eligibility', 'アタッチ状態と外部経路の条件を管理'),
     bi('Host uplink and IP forwarding concepts', 'ホストの外部接続とIP転送の考え方'),
     bi('Evaluate potential external connectivity', '外部ネットワークへの接続可否を評価'),
-    'partially-implemented',
+    'resource',
   ],
   [
     bi('NAT Gateway', 'NAT Gateway'),
     bi('Validate NAT metadata, route targets and outbound reachability', 'NATメタデータ、ルートターゲット、外向き到達性を評価'),
     bi('Linux NAT is a possible runtime mechanism; forwarding is unverified', 'Linux NATは実行方式の候補。パケット転送は未確認'),
     bi('Evaluate configured egress independently of packet translation', 'パケット変換とは別に、構成上の外向き経路を評価'),
-    'partially-implemented',
+    'resource',
   ],
   [
     bi('Security Group', 'セキュリティグループ'),
     bi('Model policy and resource associations', 'ポリシーとリソースの関連付けを管理'),
     bi('Firewall policy, nftables or iptables as candidates', 'ファイアウォールポリシー。候補はnftablesやiptables'),
     bi('Define allowed traffic; validate enforcement separately', '許可する通信を定義し、適用を別途検証'),
-    'partially-implemented',
+    'resource',
   ],
   [
     bi('VPN', 'VPN'),
     bi('Explore local encrypted tunnel integration', 'ローカルの暗号化トンネル連携を検討'),
     bi('WireGuard as a candidate', 'WireGuardを候補に検討'),
     bi('Connect networks across an external link', '外部回線を介してネットワークを接続'),
-    'pending-verification',
+    'resource',
     ['WireGuard'],
   ],
   [
@@ -228,14 +206,14 @@ export const mappings: Mapping[] = [
     bi('Track local public access and SSH forwarding workflows', 'ローカルの公開アクセスとSSH転送を管理'),
     bi('SSH, local port forwarding', 'SSH、ローカルポート転送'),
     bi('Administer guests remotely where supported', '対応ゲストをリモート管理'),
-    'recorded',
+    'resource',
   ],
   [
     bi('AWS CloudFormation', 'AWS CloudFormation'),
     bi('Plan export of validated local resource definitions', '検証したローカルリソース定義の出力を計画'),
     bi('YAML or JSON, Infrastructure as Code', 'YAMLまたはJSON、Infrastructure as Code'),
     bi('Prepare supported resources for future deployment into AWS', '対応リソースを将来AWSに展開'),
-    'planned',
+    'resource',
   ],
 ];
 
@@ -244,5 +222,45 @@ export const mappingColumns = [
   bi('CloudLab approach', 'CloudLabの設計'),
   bi('Underlying technology', '基盤技術'),
   bi('Technical purpose', '技術的な目的'),
-  bi('Verification status', '確認状況'),
+  bi('Runtime status', '実行時の確認状況'),
 ] as const;
+
+const mappingResource: Record<string, string> = {'Amazon EC2': 'EC2-style compute', 'Amazon VPC': 'VPC', 'Subnet': 'Subnets', 'Route table': 'Route tables', 'Internet Gateway': 'Internet Gateway', 'NAT Gateway': 'NAT Gateway', 'Security Group': 'Security Groups', 'VPN': 'VPN / Virtual Private Gateway', 'SSH access': 'Public access / SSH', 'Amazon EBS': 'Storage / volumes', 'AWS CloudFormation': 'AWS CloudFormation'};
+
+export type ResolvedMapping = readonly [Localized, Localized, Localized, Localized, TechnologyStatus, (readonly string[])?];
+// 'resource' rows take their runtime status from src/content/status.ts, the single source of truth.
+export const mappings: ResolvedMapping[] = rawMappings.map(row => {
+  const key = mappingResource[row[0].en];
+  if (row[4] === 'resource') {
+    if (!key || !resourceStatus[key]) throw new Error(`No resource status for mapping "${row[0].en}"`);
+    return [row[0], row[1], row[2], row[3], resourceStatus[key].runtime, row[5]] as ResolvedMapping;
+  }
+  return row as unknown as ResolvedMapping;
+});
+
+export type EngineDomain = 'compute' | 'images' | 'linux' | 'security' | 'control';
+export const mappingDomain: Record<string, EngineDomain> = {
+  'Amazon EC2': 'compute', 'Compute acceleration': 'compute',
+  'Amazon Machine Image': 'images', 'Image management': 'images', 'Guest initialization': 'images', 'Amazon EBS': 'images',
+  'Amazon VPC': 'linux', Subnet: 'linux', 'Elastic network interface (ENI)': 'linux', 'Route table': 'linux', 'Internet Gateway': 'linux', 'NAT Gateway': 'linux',
+  'Security Group': 'security', VPN: 'security', 'SSH access': 'security',
+  'AWS CloudFormation': 'control',
+};
+export const domainAnchor: Record<EngineDomain, string> = { compute: 'engine-compute', images: 'engine-images', linux: 'engine-linux', security: 'engine-security', control: 'engine-control' };
+// Where each catalog service's runtime detail lives in the Infrastructure Engine.
+export const serviceDomain: Record<string, EngineDomain> = {
+  'EC2-style compute': 'compute', VPC: 'linux', Subnets: 'linux', 'Route tables': 'linux', 'Internet Gateway': 'linux', 'NAT Gateway': 'linux', 'Reachability analysis': 'linux',
+  'Elastic IP': 'security', 'Public access / SSH': 'security', 'Security Groups': 'security', 'VPN / Virtual Private Gateway': 'security',
+  'Storage / volumes': 'images', 'AWS CloudFormation': 'control',
+};
+
+export const domainOrder: EngineDomain[] = ['compute', 'images', 'linux', 'security', 'control'];
+export const domainTitles: Record<EngineDomain, Localized> = {
+  compute: bi('Compute & virtualization', 'コンピュートと仮想化'),
+  images: bi('Machine images & guest OS', 'マシンイメージとゲストOS'),
+  linux: bi('Linux virtual networking', 'Linux仮想ネットワーク'),
+  security: bi('Security & connectivity', 'セキュリティと接続性'),
+  control: bi('Control plane & management', '制御プレーンと管理'),
+};
+// Which responsibility cards (by index in `responsibilities`) belong to each domain.
+export const domainResponsibilities: Record<EngineDomain, number[]> = { compute: [0], images: [2], linux: [1], security: [3, 5], control: [4, 6] };

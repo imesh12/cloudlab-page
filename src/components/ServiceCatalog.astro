@@ -1,31 +1,56 @@
 ---
-import { categories, services, futureServices, statuses, serviceTitle, type Category } from '../content/services';
+import { categories, services, futureServices, comparison, statuses, serviceTitle, type Category, type Service } from '../content/services';
+import { resourceStatus, techStatusKey } from '../content/status';
+import { domainAnchor, domainTitles, serviceDomain } from '../content/infrastructure';
 import type { Locale } from '../i18n';
 import Icon from './Icon.astro';
+import StatusLegend from './StatusLegend.astro';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const ja = locale === 'ja';
 const filters = [['all', ja ? 'すべて' : 'All'], ...Object.entries(categories).map(([key, label]) => [key, label[locale]]), ['roadmap', ja ? '開発予定' : 'Roadmap']];
-const groups = [
-  { title: ja ? '開発記録・確認対象' : 'Recorded work and verification', services, future: false },
-  { title: ja ? '今後のサービス' : 'Future services', services: futureServices, future: true },
-];
 const icons = { compute: 'cpu', networking: 'network', storage: 'disk', security: 'shield', monitoring: 'monitor', orchestration: 'layers', management: 'boxes' } as const satisfies Record<Category, string>;
+const row = (service: Service, future: boolean) => ({ service, future, entry: resourceStatus[service.name], domain: serviceDomain[service.name] });
 ---
 <div data-catalog>
+  <StatusLegend locale={locale} />
   <div class="filter-list" role="group" aria-label={ja ? 'サービスの絞り込み' : 'Filter services'} data-filters hidden>
     {filters.map(([key, label]) => <button type="button" data-filter={key} aria-pressed={key === 'all'} aria-controls="catalog-results">{label}</button>)}
   </div>
   <p class="sr-only" role="status" data-filter-status data-template={ja ? '{count}件のサービス' : '{count} services'}></p>
   <div id="catalog-results">
-    {groups.map(group => <div class="catalog-group" data-service-group>
-      <h3>{group.title}</h3>
+    <div class="catalog-group" data-service-group>
+      <h3>{ja ? 'AWSリソースとCloudLab' : 'AWS resources and CloudLab'}</h3>
       <div class="accordion-list">
-        {group.services.map(service => <details data-service={service.category} data-future={group.future ? '' : undefined}>
+        {services.map(service => row(service, false)).map(({ service, entry, domain }) => <details data-service={service.category} data-resource={service.name} id={`service-${service.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}>
           <summary>
             <span class="icon-box"><Icon name={icons[service.category]} size={18} /></span>
             <span class="service-name"><strong>{serviceTitle(service.name)[locale]}</strong><small>{categories[service.category][locale]}</small></span>
-            <span class={`status status-${service.status}`}>{statuses[service.status][locale]}</span>
+            <span class="status-pair">
+              <span class="status-slot"><small>{ja ? 'モデル' : 'Model'}</small><span class={`status status-${entry.model}`} data-model-status={entry.model}>{statuses[entry.model][locale]}</span></span>
+              <span class="status-slot"><small>{ja ? '実行時' : 'Runtime'}</small><span class="status" data-runtime-status={entry.runtime} data-tech-status={entry.runtime}>{statuses[techStatusKey[entry.runtime]][locale]}</span></span>
+            </span>
+            <Icon name="chevron" size={17} />
+          </summary>
+          <dl class="detail-grid">
+            <div><dt>{ja ? 'AWSでの役割' : 'AWS role'}</dt><dd>{service.aws[locale]}</dd></div>
+            <div><dt>{ja ? 'CloudLabの目的' : 'CloudLab objective'}</dt><dd>{service.goal[locale]}</dd></div>
+            <div><dt>{ja ? '実装アプローチ' : 'Implementation approach'}</dt><dd>{service.approach[locale]}</dd></div>
+            <div><dt>{ja ? '実行時の状況' : 'Runtime boundary'}</dt><dd>{entry.runtimeNote[locale]}{domain && <> <a class="inline-link" href={`#${domainAnchor[domain]}`}>{ja ? `基盤技術：${domainTitles[domain][locale]}` : `Engine: ${domainTitles[domain][locale]}`}</a></>}</dd></div>
+            <div><dt>{ja ? '制約・確認事項' : 'Limits and verification'}</dt><dd>{service.limit[locale]}</dd></div>
+            <div><dt>{ja ? '関連リソース' : 'Related resources'}</dt><dd>{service.related}</dd></div>
+          </dl>
+        </details>)}
+      </div>
+    </div>
+    <details class="catalog-group future-group" data-service-group data-collapsible>
+      <summary><strong>{ja ? `今後のサービス（${futureServices.length}件）` : `Future services (${futureServices.length})`}</strong><span class="status status-planned">{statuses.planned[locale]}</span><Icon name="chevron" size={17} /></summary>
+      <p class="group-note">{ja ? 'いずれも開発予定です。時期と範囲は「ロードマップ」を参照してください。' : 'All planned. See the Roadmap for sequencing and scope.'}</p>
+      <div class="accordion-list">
+        {futureServices.map(service => <details data-service={service.category} data-resource={service.name} data-future>
+          <summary>
+            <span class="icon-box"><Icon name={icons[service.category]} size={18} /></span>
+            <span class="service-name"><strong>{serviceTitle(service.name)[locale]}</strong><small>{categories[service.category][locale]}</small></span>
             <Icon name="chevron" size={17} />
           </summary>
           <dl class="detail-grid">
@@ -37,6 +62,20 @@ const icons = { compute: 'cpu', networking: 'network', storage: 'disk', security
           </dl>
         </details>)}
       </div>
-    </div>)}
+    </details>
   </div>
+  <details class="comparison compare-view" id="aws-comparison">
+    <summary><strong>{ja ? 'AWSとの比較表（一覧）' : 'Side-by-side comparison with AWS'}</strong><span>{ja ? 'AWS API互換性は未確認です。' : 'AWS API compatibility remains unverified.'}</span><Icon name="chevron" size={17} /></summary>
+    <div class="table-wrap">
+      <table>
+        <caption class="sr-only">{ja ? 'AWSとCloudLabの機能比較' : 'AWS and CloudLab capability comparison'}</caption>
+        <thead><tr><th scope="col">{ja ? '機能' : 'Capability'}</th><th scope="col">Amazon Web Services</th><th scope="col">{ja ? 'CloudLabの設計' : 'CloudLab approach'}</th><th scope="col">{ja ? 'リソースモデルの状況' : 'Resource model status'}</th></tr></thead>
+        <tbody>
+          {comparison.map(([title, aws, local, status]) => <tr>
+            <th scope="row">{title[locale]}</th><td><span class="cell-label">Amazon Web Services</span>{aws[locale]}</td><td><span class="cell-label">{ja ? 'CloudLabの設計' : 'CloudLab approach'}</span>{local[locale]}</td><td><span class={`status status-${status}`}>{statuses[status][locale]}</span></td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+  </details>
 </div>

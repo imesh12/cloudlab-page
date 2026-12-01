@@ -1,0 +1,20 @@
+---
+import { statuses, statusDefinitions, statusAxes, type Status } from '../content/status';
+import type { Locale } from '../i18n';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+---
+<aside class="status-legend" aria-labelledby="status-legend-title">
+  <h3 id="status-legend-title">{statusAxes.title[locale]}</h3>
+  <dl class="status-axes">
+    <div><dt>{statusAxes.model[locale]}</dt><dd>{statusAxes.modelBody[locale]}</dd></div>
+    <div><dt>{statusAxes.runtime[locale]}</dt><dd>{statusAxes.runtimeBody[locale]}</dd></div>
+  </dl>
+  <p class="status-axes-note">{statusAxes.note[locale]}</p>
+  <details class="status-definitions-details">
+    <summary>{locale === 'ja' ? 'ステータスの定義' : 'Status definitions'}</summary>
+    <dl class="status-definitions">
+      {(Object.keys(statuses) as Status[]).map(key => <div><dt><span class={`status status-${key}`}>{statuses[key][locale]}</span></dt><dd>{statusDefinitions[key][locale]}</dd></div>)}
+    </dl>
+  </details>
+</aside>

@@ -20,6 +20,12 @@ Capture from a dedicated demo environment populated with synthetic resources. A 
 
 Before saving, remove credentials, SSH keys, tokens, private IPv4 or IPv6 addresses, device names, original paths, real resource IDs, account details and other personal or customer data. Re-capture with fictional data where possible. Flatten any redactions, strip image metadata and inspect the exported image at full resolution.
 
-Copy the file into `public/screenshots/` and add its ID, for example `'console-home'`, to the `approvedScreenshots` set in `src/content/showcase.ts`. Supply localized alternative text if the caption description omits important visual information. Rebuild and review both language pages. Missing files render placeholders. The published gallery opens available images with a keyboard-accessible dialog and supports direct image links.
+Copy the file into `public/screenshots/` and add its ID, for example `'console-home'`, to the `approvedScreenshots` set in `src/content/showcase.ts`. Supply localized alternative text if the caption description omits important visual information. Rebuild and review both language pages.
+
+## How the gallery behaves
+
+The gallery is conditional. A card renders only when its ID is in `approvedScreenshots` **and** the file exists in `public/screenshots/`. With no approved images the site shows a short evidence note instead of a gallery, and the Showcase navigation item is hidden. As soon as one image is approved, the Showcase section and its navigation item appear automatically with only the available cards. The full-screen viewer, keyboard behavior and direct image links are unchanged. If an approved image fails to load in the browser, its card hides itself.
+
+To add the first screenshots: capture and sanitize them as above, copy the WebP files into `public/screenshots/`, add their IDs to `approvedScreenshots`, run `pnpm build`, and review both languages. Then update the review script's expectation for the evidence note (`.evidence-note`) and showcase cards.
 
 The hero schematic is an illustration. If replacing it with an approved capture, update the markup and caption in `src/components/Hero.astro` and both labels in `src/content/project.ts`. Use a descriptive alt attribute for the approved image.

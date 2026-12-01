@@ -1,10 +1,9 @@
 ---
-import { architecture as t, layers, computeFlow, networkFlow } from '../content/architecture';
+import { architecture as t, layers, networkFlow } from '../content/architecture';
 import { ui } from '../content/project';
 import type { Locale } from '../i18n';
 import Diagram from './Diagram.astro';
 import Icon from './Icon.astro';
-import InfrastructureDetails from './InfrastructureDetails.astro';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const ja = locale === 'ja';
@@ -22,32 +21,14 @@ const ja = locale === 'ja';
       </div>
     </div>
   </article>
-  <article class="architecture-card" id="compute">
-    <header><h3>{t.compute[locale]}</h3><p>{ja ? 'インスタンスIDで、リソースの割り当て、接続設定、QEMUの稼働状態をひも付けます。' : 'An instance ID links requested resources and network settings to observed QEMU guest state.'}</p></header>
-    <div class="architecture-grid">
-      <figure class="blueprint"><Diagram kind="compute" locale={locale} /><Diagram kind="compute" locale={locale} compact /><figcaption>{ui.conceptual[locale]}</figcaption></figure>
-      <div class="flow-panel">
-        <div class="disclosure-list engine-disclosures">
-          <details open>
-            <summary><strong>{ja ? 'EC2型インスタンスのライフサイクル' : 'EC2-style instance lifecycle'}</strong><Icon name="chevron" size={16} /></summary>
-            <ol class="flow-list">{computeFlow.map(step => <li>{step[locale]}</li>)}</ol>
-          </details>
-          <details>
-            <summary><strong>{ja ? '構成と稼働状態の詳細' : 'Resource configuration and runtime details'}</strong><Icon name="chevron" size={16} /></summary>
-            <p>{t.computeBody[locale]}</p>
-          </details>
-        </div>
-      </div>
-    </div>
-    <InfrastructureDetails kind="provisioning" locale={locale} />
-  </article>
   <article class="architecture-card" id="network">
     <header><h3>{t.network[locale]}</h3><p>{t.networkBody[locale]}</p></header>
     <div class="architecture-grid">
-      <figure class="blueprint"><Diagram kind="network" locale={locale} /><Diagram kind="network" locale={locale} compact /><figcaption>{t.examples[locale]} · {ui.conceptual[locale]}</figcaption></figure>
+      <figure class="blueprint"><Diagram kind="network" locale={locale} /><Diagram kind="network" locale={locale} compact /><ul class="diagram-legend"><li><span></span>{ja ? '構成上の関連' : 'Configured relationship'}</li><li><span class="dashed"></span>{ja ? 'メタデータから評価した外向き経路（転送は未確認）' : 'Outbound path evaluated from metadata (forwarding unverified)'}</li></ul><figcaption>{t.examples[locale]} · {ui.conceptual[locale]}</figcaption></figure>
       <div class="flow-panel">
         <h4>{ja ? '接続性を評価する手順' : 'Connectivity evaluation workflow'}</h4>
         <ol class="flow-list">{networkFlow.map(step => <li>{step[locale]}</li>)}</ol>
+        <p class="domain-link">{ja ? '実行時のLinuxネットワーク構成（未確認の経路を含む）は' : 'The Linux runtime design, including unverified paths, is in '}<a class="inline-link" href="#linux-networking">{ja ? '基盤技術' : 'Infrastructure Engine'}</a>{ja ? 'にあります。' : '.'}</p>
         <ul class="technical-references">
           <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html">{ja ? 'AWSドキュメント「NAT Gateway」' : 'AWS docs on NAT gateways'}</a></li>
           <li><a href="https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html">{ja ? 'AWSドキュメント「Reachability Analyzer」' : 'AWS docs on Reachability Analyzer'}</a></li>
@@ -60,9 +41,6 @@ const ja = locale === 'ja';
         <dl><div><dt>10.16.0.0/16</dt><dd>local</dd></div><div><dt>0.0.0.0/0</dt><dd>{isPrivate ? 'NAT Gateway' : 'Internet Gateway'}</dd></div></dl>
       </section>)}
     </div>
-  </article>
-  <article class="architecture-card linux-architecture">
-    <InfrastructureDetails kind="linux" locale={locale} />
   </article>
   <article class="architecture-card" id="security">
     <header><h3>{t.security[locale]}</h3><p>{t.securityBody[locale]}</p></header>

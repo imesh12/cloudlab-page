@@ -1,6 +1,6 @@
 # CloudLab — Local Cloud Infrastructure Platform (engineering portfolio)
 
-Portfolio version **1.2.0** · see the [changelog](CHANGELOG.md). This version describes the portfolio website only and is separate from CloudLab application development phases.
+Portfolio version **1.2.1** · see the [changelog](CHANGELOG.md). This version describes the portfolio website only and is separate from CloudLab application development phases.
 
 CloudLab is an independent infrastructure engineering project working toward AWS compatibility through local virtualization, networking, security and infrastructure management. It implements selected AWS-inspired resource models and operational workflows, with the long-term objective of deploying locally designed infrastructure into real AWS environments.
 
@@ -24,7 +24,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Astro prints the local URL. The default project paths are `http://localhost:4321/cloudlab-portfolio/` (Japanese) and `http://localhost:4321/cloudlab-portfolio/en/` (English).
+Astro prints the local URL. The default project paths are `http://localhost:4321/cloudlab-page/` (Japanese) and `http://localhost:4321/cloudlab-page/en/` (English).
 
 ## Validate and preview the production output
 
@@ -40,11 +40,13 @@ Astro renders two static HTML routes in `dist/`. TypeScript holds paired content
 | --- | --- |
 | `src/pages/` | Japanese and English route entry points |
 | `src/components/` and `src/layouts/` | Shared portfolio, diagrams and page metadata |
-| `src/content/` and `src/i18n/` | Bilingual data, status vocabulary and project configuration |
-| `public/screenshots/` | Sanitized and approved WebP captures |
+| `src/content/` and `src/i18n/` | Bilingual data and project configuration. `src/content/status.ts` is the single source of truth for implementation statuses |
+| `public/screenshots/` | Sanitized and approved WebP captures. The gallery appears only when approved images exist |
 | `public/branding/` | Original social artwork and sharing image |
 | `.github/workflows/deploy.yml` | Manual GitHub Pages publication workflow |
 
 Edit both languages together in the typed content. See the [content update guide](documentation/CONTENT_UPDATE_GUIDE.md) and [verification guide](documentation/FEATURE_VERIFICATION.md) before changing claims. The [screenshot guide](documentation/SCREENSHOT_GUIDE.md) covers adding approved captures. The [deployment guide](documentation/DEPLOYMENT_GUIDE.md) covers base paths and the authorization needed for publication.
+
+Published at `https://imesh12.github.io/cloudlab-page/` (Japanese) and `https://imesh12.github.io/cloudlab-page/en/` (English).
 
 Review source and generated output before publication. Keep original CloudLab source, credentials, private addresses and identifiers, runtime state, machine paths, personal information and customer data out of the portfolio. Technical diagrams use explicitly illustrative topology data.

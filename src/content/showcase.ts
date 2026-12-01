@@ -30,3 +30,9 @@ const approvedScreenshots = new Set<string>([]);
 export const screenshots: Screenshot[] = slots.map(([id, en, ja, descEn, descJa]) => ({
   id, filename: `${id}.webp`, title: bi(en, ja), description: bi(descEn, descJa), available: approvedScreenshots.has(id),
 }));
+
+// Cards are rendered only for approved entries whose image file exists in public/screenshots/.
+// With none available the page shows a compact evidence note instead of a gallery (see Showcase.astro).
+import { existsSync } from 'node:fs';
+export const availableScreenshots = screenshots.filter(shot => shot.available && existsSync(`public/screenshots/${shot.filename}`));
+export const hasApprovedScreenshots = availableScreenshots.length > 0;

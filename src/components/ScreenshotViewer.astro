@@ -1,0 +1,14 @@
+---
+import { ui } from '../content/project';
+import type { Locale } from '../i18n';
+import Icon from './Icon.astro';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+---
+<dialog class="viewer" id="screenshot-viewer" aria-labelledby="viewer-title">
+  <div class="viewer-bar">
+    <h3 id="viewer-title"></h3>
+    <form method="dialog"><button class="icon-button" type="submit" aria-label={ui.close[locale]}><Icon name="close" /></button></form>
+  </div>
+  <img alt="" />
+</dialog>

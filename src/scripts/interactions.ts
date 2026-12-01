@@ -49,7 +49,11 @@ for (const button of buttons) {
     for (const card of cards) {
       card.hidden = !(mode === 'all' || mode === card.dataset.service || (mode === 'roadmap' && card.hasAttribute('data-future')));
     }
-    for (const group of groups) group.hidden = !group.querySelector('[data-service]:not([hidden])');
+    for (const group of groups) {
+      group.hidden = !group.querySelector('[data-service]:not([hidden])');
+      // The collapsed future-services group opens while a filter is active so matches are visible.
+      if (group instanceof HTMLDetailsElement && group.hasAttribute('data-collapsible')) group.open = mode !== 'all';
+    }
     if (filterStatus) filterStatus.textContent = filterStatus.dataset.template?.replace('{count}', String(cards.filter(card => !card.hidden).length)) ?? '';
   });
 }
@@ -60,11 +64,7 @@ const title = dialog?.querySelector('h3');
 let opener: HTMLAnchorElement | null = null;
 for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-screenshot]')) {
   const thumbnail = link.querySelector('img');
-  const fallback = () => {
-    link.hidden = true;
-    const placeholder = link.nextElementSibling;
-    if (placeholder instanceof HTMLElement) placeholder.hidden = false;
-  };
+  const fallback = () => { link.closest('figure')?.setAttribute('hidden', ''); };
   thumbnail?.addEventListener('error', fallback);
   if (thumbnail?.complete && !thumbnail.naturalWidth) fallback();
   link.addEventListener('click', (event) => {

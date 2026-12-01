@@ -10,7 +10,7 @@ const ja = locale === 'ja';
 const t = copy[kind];
 const id = { machine: 'machine-images', provisioning: 'provisioning', linux: 'linux-networking' }[kind];
 const diagram = ({ machine: 'image-flow', provisioning: 'provisioning-flow', linux: 'linux-flow' } as const)[kind];
-const Title = kind === 'provisioning' ? 'h4' : 'h3';
+const Title = kind === 'provisioning' ? 'h5' : 'h4';
 ---
 <section class:list={['engine-detail', `engine-detail-${kind}`]} id={id} aria-labelledby={`${id}-heading`}>
   <header><Title class="engine-title" id={`${id}-heading`}>{t.title[locale]}</Title><p>{t.intro[locale]}</p></header>
@@ -27,20 +27,24 @@ const Title = kind === 'provisioning' ? 'h4' : 'h3';
       </details>)}
     </div>}
   </div>
+  {kind === 'linux' && <p class="domain-link">{ja ? 'VPCの構成例（メタデータ上の経路評価）は' : 'The VPC reference topology (configured paths evaluated from metadata) is in '}<a class="inline-link" href="#network">{ja ? 'アーキテクチャ' : 'Architecture'}</a>{ja ? 'にあります。' : '.'}</p>}
   {kind === 'linux' && <ul class="technical-references image-references">
     <li><a href="https://docs.kernel.org/networking/bridge.html">{ja ? 'Linux Kernelのブリッジ仕様' : 'Linux Kernel bridge documentation'}</a></li>
     <li><a href="https://kernel.org/doc/html/latest/networking/tuntap.html">{ja ? 'Linux KernelのTUN/TAP仕様' : 'Linux Kernel TUN/TAP documentation'}</a></li>
   </ul>}
   {kind === 'provisioning' && <>
-    <div class="provisioning-grid">{provisioningStages.map(stage => <section>
-      <h5>{stage.title[locale]}</h5>
-      <ul>{stage.items.map(item => <li>{item[locale]}</li>)}</ul>
-    </section>)}</div>
+    <details class="provisioning-details">
+      <summary><strong>{ja ? '入力・処理・出力の詳細' : 'Inputs, processing and outputs in detail'}</strong><Icon name="chevron" size={16} /></summary>
+      <div class="provisioning-grid">{provisioningStages.map(stage => <section>
+        <h6>{stage.title[locale]}</h6>
+        <ul>{stage.items.map(item => <li>{item[locale]}</li>)}</ul>
+      </section>)}</div>
+    </details>
     <p class="engine-note">{copy.provisioning.caveat[locale]}</p>
   </>}
   {kind === 'machine' && <>
     <section class="image-format-section" aria-labelledby="image-formats-heading">
-      <h4 id="image-formats-heading">{copy.machine.formats[locale]}</h4>
+      <h5 id="image-formats-heading">{copy.machine.formats[locale]}</h5>
       <dl class="format-grid">{imageFormats.map(([format, type, description]) => <div>
         <dt><Icon name={format === 'ISO' ? 'disc' : 'disk'} size={17} /><strong>{format}</strong><small>{type[locale]}</small></dt>
         <dd>{description[locale]}</dd>
@@ -53,7 +57,7 @@ const Title = kind === 'provisioning' ? 'h4' : 'h3';
       </details>
     </div>
     <section class="image-comparison" aria-labelledby="image-comparison-heading">
-      <h4 id="image-comparison-heading">{copy.machine.comparison[locale]}</h4>
+      <h5 id="image-comparison-heading">{copy.machine.comparison[locale]}</h5>
       <dl class="image-comparison-grid">
         <div><dt>Amazon EC2 AMI</dt><dd>{copy.machine.aws[locale]}</dd></div>
         <div><dt>{ja ? 'CloudLabローカルイメージ（構想）' : 'CloudLab local image (proposed)'}</dt><dd>{copy.machine.local[locale]}</dd></div>

@@ -2,7 +2,7 @@
   "name": "cloudlab-portfolio",
   "private": true,
   "type": "module",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "packageManager": "pnpm@11.22.0",
   "engines": {
     "node": ">=24"

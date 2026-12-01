@@ -1,7 +1,7 @@
 import { bi, type Localized } from '../i18n';
 
 export const infrastructureArchitecture = {
-  conceptual: bi('Conceptual design · exact implementation requires verification', '概念設計・実装の詳細は要確認'),
+  conceptual: bi('Conceptual design · exact implementation requires verification', '概念設計・実装の詳細は確認が必要'),
   machine: {
     title: bi('AMI-style machine image architecture', 'AMI型マシンイメージの設計'),
     intro: bi('A reusable image provides the starting point. Each guest writes to a disk prepared for its own instance.', '再利用可能なイメージを起動元にし、ゲストの書き込みはインスタンス専用のディスクに保存します。'),
@@ -17,7 +17,7 @@ export const infrastructureArchitecture = {
     title: bi('EC2-style provisioning workflow', 'EC2型インスタンスのプロビジョニング'),
     intro: bi('Instance creation ties compute sizing, an image and network resources to a local QEMU guest.', 'インスタンス作成では、コンピュートの割り当て、イメージ、ネットワークリソースをローカルのQEMUゲストにひも付けます。'),
     alt: bi('Image, sizing and network inputs pass through validation, disk preparation and QEMU startup. Outputs are guest execution, instance state and connectivity where supported.', 'イメージ、リソース割り当て、ネットワークの入力から、検証、ディスク準備、QEMU起動を経て、ゲスト稼働、インスタンス状態、対応範囲での接続性につながります。'),
-    caveat: bi('Recorded work includes Linux QEMU VMs and instance lifecycle management. Accepted image and instance profiles, Windows startup and host network attachment require separate verification.', 'LinuxのQEMU仮想マシンとインスタンス管理は開発記録にあります。対応イメージやインスタンスタイプ、Windowsの起動、ホスト側ネットワークへの接続は要確認です。'),
+    caveat: bi('Recorded work includes Linux QEMU VMs and instance lifecycle management. Accepted image and instance profiles, Windows startup and host network attachment require separate verification.', 'LinuxのQEMU仮想マシンとインスタンス管理は開発記録にあります。対応イメージやインスタンスタイプ、Windowsの起動、ホスト側ネットワークへの接続は確認が必要です。'),
   },
   linux: {
     title: bi('Linux-Based Virtual Networking', 'Linuxベースの仮想ネットワーク基盤'),

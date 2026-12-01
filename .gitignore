@@ -23,5 +23,5 @@ test-results/
 !.playwright/v12-review.mjs
 !.playwright/package.json
 
-# Internal review report (contains local paths; keep local unless approved for publication)
-CLOUDLAB_PORTFOLIO_V12_FINAL_REVIEW.md
+# Internal review, audit and implementation reports (contain local paths; keep local unless approved for publication)
+CLOUDLAB_PORTFOLIO_*.md

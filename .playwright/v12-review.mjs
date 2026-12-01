@@ -1,12 +1,31 @@
+// Browser review for the CloudLab portfolio (v1.2.1 structure).
+// Usage: node .playwright/v12-review.mjs http://localhost:4321/cloudlab-page/
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
 
 const require = createRequire(import.meta.url);
 const base = new URL(process.argv[2]);
-const captureRoot = '.playwright/v12-captures';
+const SITE = process.env.CLOUDLAB_EXPECTED_SITE || 'https://imesh12.github.io';
+const captureRoot = '.playwright/v121-captures';
 await mkdir(captureRoot, { recursive: true });
+
+// Production base path must be the new repository name, and the build must not mention the old one.
+assert.equal(base.pathname, '/cloudlab-page/', 'run the review against the /cloudlab-page/ base path');
+async function walk(dir) {
+  const out = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...await walk(path)); else out.push(path);
+  }
+  return out;
+}
+for (const file of (await walk('dist')).filter(name => /\.(html|css|js|svg|txt|xml|json)$/.test(name))) {
+  assert.ok(!(await readFile(file, 'utf8')).includes('cloudlab-portfolio'), `stale base path in ${file}`);
+}
+
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ reducedMotion: 'reduce' });
 const errors = [];
@@ -19,11 +38,22 @@ page.on('request', request => {
   const url = new URL(request.url());
   if (['http:', 'https:'].includes(url.protocol) && url.origin !== base.origin) external.add(url.href);
 });
-const checks = [];
-const targets = ['overview', 'infrastructure-engine', 'compute', 'operating-systems', 'linux-networking', 'security', 'aws-comparison', 'system', 'engineering'];
+
+// Section ids in page order, as rendered when no approved screenshots exist (nav omits Showcase).
+const sectionOrder = ['overview', 'services', 'architecture', 'infrastructure-engine', 'engineering', 'roadmap', 'developer'];
+const domains = ['engine-compute', 'engine-images', 'engine-linux', 'engine-security', 'engine-control'];
 const viewports = [1920, 1440, 1024, 768, 390, 320];
 const routeFor = locale => new URL(locale === 'en' ? 'en/' : '', base);
 const axePath = require.resolve('axe-core/axe.min.js');
+const checks = [];
+// Catalog resource -> AWS concept row in the Infrastructure Engine tables. Runtime status must agree.
+const runtimePairs = [
+  ['EC2-style compute', 'Amazon EC2'], ['VPC', 'Amazon VPC'], ['Subnets', 'Subnet'], ['Route tables', 'Route table'],
+  ['Internet Gateway', 'Internet Gateway'], ['NAT Gateway', 'NAT Gateway'], ['Security Groups', 'Security Group'],
+  ['VPN / Virtual Private Gateway', 'VPN'], ['Public access / SSH', 'SSH access'], ['Storage / volumes', 'Amazon EBS'],
+];
+
+async function headerOffset(p) { return p.evaluate(() => document.querySelector('.header').getBoundingClientRect().height); }
 
 try {
   for (const locale of ['ja', 'en']) {
@@ -32,39 +62,82 @@ try {
       await page.setViewportSize({ width, height: 960 });
       assert.equal((await page.goto(route.href, { waitUntil: 'networkidle' })).status(), 200);
       assert.equal(await page.locator('html').getAttribute('lang'), locale);
-      const cardModel = await page.evaluate(() => ({
-        guestFamilies: [...document.querySelectorAll('.guest-family')].map(node => [node.dataset.guestFamily, node.querySelectorAll('.guest-card').length]),
-        guestStatuses: [...document.querySelectorAll('.guest-card .guest-status')].map(node => node.dataset.techStatus),
-        mappings: [...document.querySelectorAll('.infrastructure-mapping tbody .status')].map(node => node.dataset.techStatus),
-        tech: document.querySelectorAll('.responsibility-card').length,
-        gallery: document.querySelectorAll('.shot-placeholder').length,
-        targetIds: [...document.querySelectorAll('.interview-nav a')].map(node => node.hash.slice(1)),
-        logos: [...new Set([...document.querySelectorAll('img.brand-mark')].map(img => img.dataset.brand))].sort(),
-      }));
-      assert.deepEqual(cardModel.guestFamilies, [['linux', 8], ['windows', 2], ['custom', 3]]);
-      assert.equal(cardModel.guestStatuses.length, 13);
-      assert.ok(cardModel.guestStatuses.every(status => status === 'pending-verification'));
-      assert.equal(cardModel.mappings.length, 16);
-      assert.equal(cardModel.tech, 7);
-      assert.equal(cardModel.gallery, 13);
-      assert.deepEqual(cardModel.targetIds, targets);
-      assert.deepEqual(cardModel.logos, ['AlmaLinux OS', 'Debian', 'Git', 'Linux', 'QEMU']);
-      checks.push(cardModel);
+
+      const model = await page.evaluate(() => {
+        const label = n => (n?.dataset.resource ?? '');
+        const services = [...document.querySelectorAll('#catalog-results [data-resource]')].map(n => ({
+          name: label(n), future: n.hasAttribute('data-future'),
+          model: n.querySelector('[data-model-status]')?.dataset.modelStatus ?? null,
+          runtime: n.querySelector('[data-runtime-status]')?.dataset.runtimeStatus ?? null,
+        }));
+        const mapping = Object.fromEntries([...document.querySelectorAll('.infrastructure-mapping tbody tr[data-aws-concept]')].map(tr => [tr.dataset.awsConcept, tr.querySelector('.status').dataset.techStatus]));
+        return {
+          guestFamilies: [...document.querySelectorAll('.guest-family')].map(node => [node.dataset.guestFamily, node.querySelectorAll('.guest-card').length]),
+          guestStatuses: [...document.querySelectorAll('.guest-card .guest-status')].map(node => node.dataset.techStatus),
+          services, mapping,
+          mappingCount: Object.keys(mapping).length,
+          responsibilityCards: document.querySelectorAll('.responsibility-card').length,
+          showcaseCards: document.querySelectorAll('.showcase-card').length,
+          placeholders: document.querySelectorAll('.shot-placeholder').length,
+          evidenceNote: document.querySelectorAll('.evidence-note').length,
+          showcaseSection: document.querySelectorAll('#showcase').length,
+          domainIds: [...document.querySelectorAll('.engine-index a')].map(node => node.hash.slice(1)),
+          sectionIds: [...document.querySelectorAll('main > section[id], main > .band-surface > section[id]')].map(node => node.id),
+          navIds: [...document.querySelectorAll('.desktop-nav a')].map(node => node.hash.slice(1)),
+          mobileNavIds: [...document.querySelectorAll('.mobile-menu nav a')].map(node => node.hash.slice(1)),
+          footerNavIds: [...document.querySelectorAll('.footer-main nav a')].map(node => node.hash.slice(1)),
+          legend: document.querySelectorAll('.status-legend').length,
+          legendDefinitions: document.querySelectorAll('.status-definitions > div').length,
+          logos: [...new Set([...document.querySelectorAll('img.brand-mark')].map(img => img.dataset.brand))].sort(),
+          diagrams: document.querySelectorAll('.diagram').length,
+          oldSections: ['capabilities', 'technology', 'technical-overview', 'aws-technology-mapping'].filter(id => document.getElementById(id)),
+        };
+      });
+      assert.deepEqual(model.guestFamilies, [['linux', 8], ['windows', 2], ['custom', 3]]);
+      assert.equal(model.guestStatuses.length, 13);
+      assert.ok(model.guestStatuses.every(status => status === 'pending-verification'), 'no guest OS may be promoted without evidence');
+      assert.equal(model.services.filter(s => !s.future).length, 12);
+      assert.equal(model.services.filter(s => s.future).length, 10);
+      assert.ok(model.services.filter(s => s.future).every(s => s.model === null && s.runtime === null), 'future services carry no model/runtime chips');
+      assert.equal(model.mappingCount, 16);
+      assert.equal(model.responsibilityCards, 7);
+      assert.deepEqual([model.showcaseCards, model.placeholders, model.evidenceNote, model.showcaseSection], [0, 0, 1, 0]);
+      assert.deepEqual(model.domainIds, domains);
+      assert.deepEqual(model.sectionIds, sectionOrder, 'section order');
+      assert.deepEqual(model.navIds, sectionOrder, 'header navigation order equals page order');
+      assert.deepEqual(model.mobileNavIds, sectionOrder);
+      assert.deepEqual(model.footerNavIds, sectionOrder);
+      assert.equal(model.legend, 1);
+      assert.equal(model.legendDefinitions, 7);
+      assert.deepEqual(model.logos, ['AlmaLinux OS', 'Debian', 'Git', 'Linux', 'QEMU']);
+      assert.deepEqual(model.oldSections, [], 'removed sections must not reappear');
+      assert.equal(model.diagrams, 14, 'eight diagrams; six have a compact variant');
+
+      // One source of truth: the catalog's runtime chip equals the Engine table status; no unexpected promotions.
+      const byName = Object.fromEntries(model.services.map(s => [s.name, s]));
+      for (const [resource, concept] of runtimePairs) assert.equal(byName[resource].runtime, model.mapping[concept], `${resource} runtime vs ${concept}`);
+      assert.deepEqual(model.services.filter(s => s.runtime === 'recorded').map(s => s.name).sort(), ['EC2-style compute', 'Public access / SSH']);
+      assert.deepEqual([byName['NAT Gateway'].model, byName['NAT Gateway'].runtime], ['metadata', 'pending-verification']);
+      assert.deepEqual([byName.VPC.model, byName.VPC.runtime], ['recorded', 'pending-verification']);
+      assert.deepEqual([byName['Security Groups'].model, byName['Security Groups'].runtime], ['partial', 'pending-verification']);
+      checks.push({ ...model, services: model.services.map(s => [s.name, s.model, s.runtime]) });
+
       const layout = await page.evaluate(() => {
         const ids = [...document.querySelectorAll('[id]')].map(node => node.id);
-        const missing = [...document.querySelectorAll('a[href^="#"]')].map(node => node.hash.slice(1)).filter(id => !ids.includes(id));
+        const missing = [...document.querySelectorAll('a[href^="#"]')].map(node => node.hash.slice(1)).filter(id => id && !ids.includes(id));
         const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
-        const overflows = [...document.querySelectorAll('.architecture-stack svg[role="img"], .engine-detail-machine svg[role="img"]')]
+        const overflows = [...document.querySelectorAll('.architecture-stack svg[role="img"], .engine-domain svg[role="img"]')]
           .filter(node => node.getClientRects().length).flatMap(svg => [...svg.querySelectorAll('text')].filter(text => {
             const frame = (text.parentElement.localName === 'g' ? text.parentElement.querySelector(':scope > rect')?.getBBox() : null) ?? svg.viewBox.baseVal;
             const box = text.getBBox();
             return box.x + .5 < frame.x || box.x + box.width - .5 > frame.x + frame.width;
           }).map(node => node.textContent));
-        return { missing, duplicates, overflows, scrollWidth: document.documentElement.scrollWidth };
+        const wide = [...document.querySelectorAll('main *')].filter(el => el.getClientRects().length && el.getBoundingClientRect().right > document.documentElement.clientWidth + 1 && !el.closest('.table-wrap, svg')).map(el => el.className || el.tagName).slice(0, 5);
+        return { missing, duplicates, overflows, wide, scrollWidth: document.documentElement.scrollWidth };
       });
-      assert.deepEqual(layout, { missing: [], duplicates: [], overflows: [], scrollWidth: width }, JSON.stringify({ locale, width, ...layout }));
+      assert.deepEqual(layout, { missing: [], duplicates: [], overflows: [], wide: [], scrollWidth: width }, JSON.stringify({ locale, width, ...layout }));
       assert.equal(await page.locator('.diagram:visible').count(), 8);
-      if (width === 1440 || width === 390) {
+      if (width === 1440 || width === 390 || width === 1024) {
         await page.addScriptTag({ path: axePath });
         const violations = await page.evaluate(async () => {
           const result = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
@@ -72,40 +145,87 @@ try {
         });
         assert.deepEqual(violations, [], JSON.stringify({ locale, width, violations }));
       }
-      console.log(`${locale} ${width}px: bilingual content, anchors, diagrams and width passed`);
+      console.log(`${locale} ${width}px: content model, status consistency, nav order, anchors, diagrams and width passed`);
     }
 
-    const shortcut = page.locator('.technical-link');
-    await shortcut.focus();
+    // Metadata for the GitHub Pages base path.
+    const meta = await page.evaluate(() => ({
+      canonical: document.querySelector('link[rel=canonical]').href,
+      alternates: Object.fromEntries([...document.querySelectorAll('link[rel=alternate]')].map(l => [l.hreflang, l.href])),
+      ogUrl: document.querySelector('meta[property="og:url"]').content,
+      ogImage: document.querySelector('meta[property="og:image"]').content,
+      title: document.title,
+    }));
+    const ja = SITE + base.pathname; const en = ja + 'en/';
+    assert.equal(meta.canonical, locale === 'ja' ? ja : en);
+    assert.deepEqual(meta.alternates, { ja, en, 'x-default': ja });
+    assert.equal(meta.ogUrl, locale === 'ja' ? ja : en);
+    assert.equal(meta.ogImage, ja + 'branding/share.png');
+
+    // Navigation: hero shortcut, footer links, domain index (with anchor offset), guest nav, mobile menu.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(route.href, { waitUntil: 'networkidle' });
+    await page.locator('.technical-link').focus();
     await page.keyboard.press('Enter');
-    assert.equal(new URL(page.url()).hash, '#technical-overview');
-    for (const id of targets) {
-      await page.locator(`.interview-nav a[href="#${id}"]`).click();
+    assert.equal(new URL(page.url()).hash, '#infrastructure-engine');
+    for (const id of sectionOrder) {
+      await page.locator(`.desktop-nav a[href="#${id}"]`).click();
       assert.equal(new URL(page.url()).hash, '#' + id);
+    }
+    await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
+    const header = await headerOffset(page);
+    for (const id of domains) {
+      await page.locator(`.engine-index a[href="#${id}"]`).click();
+      assert.equal(new URL(page.url()).hash, '#' + id);
+      const top = await page.locator('#' + id).evaluate(node => node.getBoundingClientRect().top);
+      assert.ok(top >= header - 2 && top < 260, `anchor offset for ${id}: ${top}`);
     }
     for (const id of ['guests-linux', 'guests-windows', 'guests-custom', 'image-formats-heading']) {
       await page.locator(`.guest-category-nav a[href="#${id}"]`).click();
       assert.equal(new URL(page.url()).hash, '#' + id);
     }
-    for (const selector of ['.responsibility-card details', '.engine-detail-machine details', '.engine-detail-linux details:nth-child(2)', '#compute .engine-disclosures details:nth-child(2)']) {
-      const details = page.locator(selector).first();
-      await details.locator('summary').focus();
-      await page.keyboard.press('Enter');
-      assert.equal(await details.getAttribute('open'), '');
-      await page.keyboard.press('Enter');
-      assert.equal(await details.getAttribute('open'), null);
+    // Targets inside the Engine must clear both the sticky header and the sticky domain index.
+    const clearance = await page.locator('.engine-index').evaluate(node => node.getBoundingClientRect().bottom);
+    for (const id of ['guests-linux', 'image-formats-heading', 'machine-images', 'provisioning', 'linux-networking']) {
+      await page.evaluate(target => { location.hash = '#' + target; }, id);
+      await page.waitForTimeout(150);
+      const top = await page.locator('#' + id).evaluate(node => node.getBoundingClientRect().top);
+      assert.ok(top >= clearance - 2, `${id} hidden behind sticky navigation (top ${top}, clearance ${clearance})`);
     }
+    for (const selector of ['.responsibility-card details', '.engine-detail-machine details', '.engine-detail-linux details:nth-child(2)', '#engine-compute .engine-disclosures details:nth-child(2)',
+      '.provisioning-details', '.domain-mapping', '.stack-details', '.compare-view', '.future-group']) {
+      const details = page.locator(selector).first();
+      const wasOpen = await details.evaluate(node => node.open);
+      await details.locator('> summary, summary').first().focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await details.evaluate(node => node.open), !wasOpen, selector);
+      await page.keyboard.press('Enter');
+      assert.equal(await details.evaluate(node => node.open), wasOpen, selector);
+    }
+
+    // Service filtering, including the collapsed future-services group.
+    await page.locator('[data-filter="networking"]').click();
+    assert.equal(await page.locator('[data-filter="networking"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('[data-service]:visible').count(), await page.locator('[data-service="networking"]').count());
+    await page.locator('[data-filter="roadmap"]').click();
+    assert.equal(await page.locator('[data-service]:visible').count(), 10);
+    await page.locator('[data-filter="all"]').click();
+    assert.equal(await page.locator('.future-group').evaluate(node => node.open), false);
+    await page.locator('[data-service="networking"] summary').first().click();
+    assert.equal(await page.locator('[data-service="networking"][open]').count(), 1);
+
+    // Mobile menu: Enter opens, Escape closes, a link navigates and closes it.
+    await page.setViewportSize({ width: 390, height: 844 });
     const mobileMenu = page.locator('.mobile-menu summary');
     await mobileMenu.focus();
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('.mobile-menu[open]').count(), 1);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.mobile-menu[open]').count(), 0);
-    await page.locator('[data-filter="networking"]').click();
-    assert.equal(await page.locator('[data-filter="networking"]').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('[data-service]:visible').count(), await page.locator('[data-service="networking"]').count());
-    await page.locator('[data-service="networking"] summary').first().click();
-    assert.equal(await page.locator('[data-service="networking"][open]').count(), 1);
+    await mobileMenu.click();
+    await page.locator('.mobile-menu nav a[href="#services"]').click();
+    assert.equal(new URL(page.url()).hash, '#services');
+    assert.equal(await page.locator('.mobile-menu[open]').count(), 0);
 
     const resources = await page.evaluate(() => [...document.querySelectorAll('a[href],img[src],link[rel="stylesheet"],link[rel="icon"],script[src],meta[property="og:image"]')]
       .map(node => new URL(node.getAttribute('src') || node.getAttribute('href') || node.content, location.href))
@@ -115,16 +235,35 @@ try {
       assert.ok(asset.startsWith(base.pathname), asset);
       assert.equal((await page.request.get(new URL(asset, base).href)).status(), 200, asset);
     }
+    const brokenImages = await page.evaluate(() => [...document.images].filter(img => !img.closest('dialog') && img.complete && img.naturalWidth === 0).map(img => img.src));
+    assert.deepEqual(brokenImages, []);
     await page.locator(`.language a[lang="${locale === 'ja' ? 'en' : 'ja'}"]`).click();
     assert.equal(await page.locator('html').getAttribute('lang'), locale === 'ja' ? 'en' : 'ja');
   }
-  for (const model of checks) assert.deepEqual(model, checks[0]);
+  for (const model of checks) assert.deepEqual(model, checks[0], 'Japanese and English must carry the same structure and statuses');
 
+  // Native navigation and disclosures with JavaScript disabled.
+  for (const locale of ['ja', 'en']) {
+    const plain = await browser.newPage({ javaScriptEnabled: false, reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+    await plain.goto(routeFor(locale).href, { waitUntil: 'load' });
+    assert.equal(await plain.locator('[data-service]').count(), 22, 'all services remain readable');
+    assert.equal(await plain.locator('[data-filters]').evaluate(node => node.hidden), true, 'filters are hidden without JavaScript');
+    await plain.locator('.engine-index a[href="#engine-linux"]').click();
+    assert.equal(new URL(plain.url()).hash, '#engine-linux');
+    const summary = plain.locator('.provisioning-details summary');
+    await summary.click();
+    assert.equal(await plain.locator('.provisioning-details').evaluate(node => node.open), true);
+    await plain.locator('.footer-main nav a[href="#roadmap"]').click();
+    assert.equal(new URL(plain.url()).hash, '#roadmap');
+    await plain.close();
+  }
+
+  // Screenshot viewer, tested with an injected fixture while no approved screenshots exist.
   const fixture = await browser.newPage();
   await fixture.route(base.href, async route => {
     const original = await route.fetch();
     const asset = new URL('branding/share.png', base).pathname;
-    const html = (await original.text()).replace('<div class="shot-placeholder"', `<a class="screenshot-link" href="${asset}" data-screenshot data-title="QA fixture"><img src="${asset}" alt="QA fixture"></a><div hidden class="shot-placeholder"`);
+    const html = (await original.text()).replace('</main>', `<a class="screenshot-link" href="${asset}" data-screenshot data-title="QA fixture"><img src="${asset}" alt="QA fixture"></a></main>`);
     await route.fulfill({ response: original, body: html });
   });
   await fixture.goto(base.href);
@@ -137,34 +276,29 @@ try {
   assert.ok(await opener.evaluate(node => node === document.activeElement));
   await fixture.close();
 
+  // Captures from the production build (kept local, not published).
   for (const [locale, route] of [['ja', routeFor('ja')], ['en', routeFor('en')]]) {
-    await page.setViewportSize({ width: 1440, height: 1230 });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(route.href, { waitUntil: 'networkidle' });
-    await page.screenshot({ path: `${captureRoot}/${locale}-hero.png` });
-    await page.locator('img.brand-mark').evaluateAll(images => images.forEach(image => { image.loading = 'eager'; }));
-    await page.waitForFunction(() => [...document.querySelectorAll('img.brand-mark')].every(image => image.complete && image.naturalWidth > 0));
-    if (locale === 'en') {
-      await page.screenshot({ path: `${captureRoot}/full-desktop.jpg`, fullPage: true, type: 'jpeg', quality: 86 });
-      for (const [id, filename] of [
-        ['infrastructure-engine', 'infrastructure-engine'], ['compute', 'ec2-architecture'], ['operating-systems', 'os-catalog'],
-        ['machine-images', 'ami-workflow'], ['linux-networking', 'linux-networking'],
-      ]) {
-        await page.locator('#' + id).evaluate(node => node.scrollIntoView({ block: 'start' }));
-        await page.screenshot({ path: `${captureRoot}/${filename}.png` });
-      }
-      await page.addStyleTag({ content: 'header, .site-header { position: static !important; }' });
-      await page.locator('.guest-families').screenshot({ path: `${captureRoot}/os-catalog-full.png` });
-    } else {
-      await page.setViewportSize({ width: 390, height: 940 });
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.screenshot({ path: `${captureRoot}/full-mobile.jpg`, fullPage: true, type: 'jpeg', quality: 86 });
-      await page.locator('#compute').evaluate(node => node.scrollIntoView({ block: 'start' }));
-      await page.screenshot({ path: `${captureRoot}/mobile-compute.png` });
+    await page.screenshot({ path: `${captureRoot}/${locale}-hero-1440.png` });
+    await page.addStyleTag({ content: 'header, .header { position: static !important; } .engine-index { position: static !important; }' });
+    for (const id of ['overview', 'services', 'architecture', 'infrastructure-engine', 'engine-compute', 'engine-images', 'engine-linux', 'engine-security', 'engine-control', 'evidence', 'engineering', 'roadmap', 'developer']) {
+      await page.locator('#' + id).screenshot({ path: `${captureRoot}/${locale}-${id}-1440.png` });
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(route.href, { waitUntil: 'networkidle' });
+    await page.screenshot({ path: `${captureRoot}/${locale}-hero-390.png` });
+    await page.locator('.mobile-menu summary').click();
+    await page.screenshot({ path: `${captureRoot}/${locale}-menu-390.png` });
+    await page.keyboard.press('Escape');
+    await page.addStyleTag({ content: 'header, .header { position: static !important; }' });
+    for (const id of ['services', 'engine-compute', 'engine-images', 'engine-linux', 'engineering']) {
+      await page.locator('#' + id).screenshot({ path: `${captureRoot}/${locale}-${id}-390.png` });
     }
   }
   assert.deepEqual(errors, []);
   assert.deepEqual([...external], []);
-  console.log('Passed all same-site links, logo loading, axe WCAG A/AA, keyboard interactions, screenshot viewer fixture and external-request checks. Captures saved.');
+  console.log('Passed: base path and metadata, status consistency, nav order, domain index and anchor offsets, disclosures, JS-disabled navigation, conditional showcase, viewer fixture, axe WCAG A/AA, external-request checks. Captures saved.');
 } finally {
   await browser.close();
 }

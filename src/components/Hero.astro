@@ -1,7 +1,6 @@
 ---
 import { type Locale } from '../i18n';
 import { ui } from '../content/project';
-import { infrastructure } from '../content/infrastructure';
 import Icon from './Icon.astro';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
@@ -18,14 +17,15 @@ const consoleRows = [
       <p class="eyebrow"><span class="signal"></span>{ui.independent[locale]}</p>
       <h1 id="hero-title">{ui.headlineA[locale]}<br /><em>{ui.headlineB[locale]}</em></h1>
       <p class="hero-description">{ui.hero[locale]}</p>
+      <p class="hero-role">{ui.heroRole[locale]}</p>
       <div class="hero-actions">
         <a class="button button-primary" href="#architecture">{ui.explore[locale]}</a>
-        <a class="button button-secondary" href="#capabilities">{ui.capabilities[locale]}</a>
+        <a class="button button-secondary" href="#services">{ui.capabilities[locale]}</a>
       </div>
       <ul class="hero-tags" aria-label={ja ? '主要技術' : 'Key technologies'}>
         <li>QEMU</li><li>Linux / WSL2</li><li>TypeScript</li><li>Cloudscape</li>
       </ul>
-      <a class="technical-link" href="#technical-overview"><Icon name="waypoints" size={17} />{infrastructure.overview[locale]}</a>
+      <a class="technical-link" href="#infrastructure-engine"><Icon name="waypoints" size={17} />{ui.engine[locale]}</a>
     </div>
     <figure class="hero-visual">
       <div class="schematic" role="img" aria-label={ja ? 'CloudLab管理コンソールから、QEMU仮想マシン、仮想ネットワーク、アクセス制御を管理する構成の概念図。' : 'Conceptual CloudLab console linked to QEMU virtual machines, virtual networks and access controls.'}>

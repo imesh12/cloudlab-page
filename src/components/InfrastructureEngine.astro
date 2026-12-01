@@ -1,33 +1,83 @@
 ---
-import { infrastructure as t, responsibilities, technologyStatuses } from '../content/infrastructure';
+import { infrastructure as t, responsibilities, domainOrder, domainTitles, domainResponsibilities, domainAnchor } from '../content/infrastructure';
+import { technologyStatuses } from '../content/status';
+import { technologies } from '../content/engineering';
+import { architecture as arch, computeFlow } from '../content/architecture';
+import { ui } from '../content/project';
 import type { Locale } from '../i18n';
 import BrandMark from './BrandMark.astro';
+import Diagram from './Diagram.astro';
 import Icon from './Icon.astro';
 import SectionHeading from './SectionHeading.astro';
+import InfrastructureDetails from './InfrastructureDetails.astro';
+import InfrastructureMapping from './InfrastructureMapping.astro';
+import OperatingSystems from './OperatingSystems.astro';
 
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
+const ja = locale === 'ja';
+const domainIcons = { compute: 'cpu', images: 'disk', linux: 'network', security: 'shield', control: 'braces' } as const;
 ---
 <section class="section shell" id="infrastructure-engine" aria-labelledby="infrastructure-engine-heading">
-  <SectionHeading id="infrastructure-engine-heading" title={t.title[locale]} description={t.intro[locale]} />
-  <aside class="technology-legend" aria-label={t.expand[locale]}>
-    <p>{t.statusNote[locale]}</p>
-    <ul>{Object.entries(technologyStatuses).map(([status, label]) => <li><span class="status" data-tech-status={status}>{label[locale]}</span></li>)}</ul>
-  </aside>
-  <div class="responsibility-grid">
-    {responsibilities.map(({ icon, title, summary, technologies, candidates, details }) => <article class="responsibility-card">
-      <header><span class="icon-box"><Icon name={icon} size={21} /></span><h3>{title[locale]}</h3></header>
-      <p>{summary[locale]}</p>
-      <ul class="technology-tags">
-        {technologies.map(technology => <li><BrandMark name={technology} size={17} /><span>{technology}{technology === 'Node.js' && <sup>®</sup>}</span></li>)}
-        {candidates?.map(technology => <li class="candidate"><BrandMark name={technology} size={17} />{technology}<span class="sr-only"> · {technologyStatuses['pending-verification'][locale]}</span></li>)}
-      </ul>
-      <details>
-        <summary>{t.expand[locale]} <Icon name="chevron" size={16} /></summary>
-        <dl>{details.map(([status, description]) => <div>
-          <dt>{technologyStatuses[status][locale]}</dt><dd>{description[locale]}</dd>
-        </div>)}</dl>
-      </details>
-    </article>)}
-  </div>
+  <SectionHeading id="infrastructure-engine-heading" label={ui.engine[locale]} title={t.title[locale]} description={t.intro[locale]} />
+  <p class="engine-status-note">{t.statusNote[locale]}</p>
+  <nav class="engine-index" aria-label={ja ? 'インフラ基盤の領域' : 'Infrastructure Engine domains'}>
+    <ul>{domainOrder.map(domain => <li><a href={`#${domainAnchor[domain]}`}><Icon name={domainIcons[domain]} size={17} />{domainTitles[domain][locale]}</a></li>)}</ul>
+  </nav>
+  {domainOrder.map((domain, index) => <section class="engine-domain" id={domainAnchor[domain]} aria-labelledby={`${domainAnchor[domain]}-heading`}>
+    <header class="domain-header"><span class="domain-mark" aria-hidden="true">{String.fromCharCode(65 + index)}</span><h3 id={`${domainAnchor[domain]}-heading`}>{domainTitles[domain][locale]}</h3></header>
+    <div class="responsibility-grid">
+      {domainResponsibilities[domain].map(i => responsibilities[i]).map(({ icon, title, summary, technologies: chips, candidates, details }) => <article class="responsibility-card">
+        <header><span class="icon-box"><Icon name={icon} size={21} /></span><h4>{title[locale]}</h4></header>
+        <p>{summary[locale]}</p>
+        <ul class="technology-tags">
+          {chips.map(technology => <li><BrandMark name={technology} size={17} /><span>{technology}{technology === 'Node.js' && <sup>®</sup>}</span></li>)}
+          {candidates?.map(technology => <li class="candidate"><BrandMark name={technology} size={17} />{technology}<span class="sr-only"> · {technologyStatuses['pending-verification'][locale]}</span></li>)}
+        </ul>
+        <details>
+          <summary>{t.expand[locale]} <Icon name="chevron" size={16} /></summary>
+          <dl>{details.map(([status, description]) => <div>
+            <dt>{technologyStatuses[status][locale]}</dt><dd>{description[locale]}</dd>
+          </div>)}</dl>
+        </details>
+      </article>)}
+    </div>
+
+    {domain === 'compute' && <>
+      <article class="architecture-card engine-compute">
+        <header><h4>{arch.compute[locale]}</h4><p>{ja ? 'インスタンスIDで、リソースの割り当て、接続設定、QEMUの稼働状態をひも付けます。' : 'An instance ID links requested resources and network settings to observed QEMU guest state.'}</p></header>
+        <div class="architecture-grid">
+          <figure class="blueprint"><Diagram kind="compute" locale={locale} /><Diagram kind="compute" locale={locale} compact /><figcaption>{ui.conceptual[locale]}</figcaption></figure>
+          <div class="flow-panel">
+            <div class="disclosure-list engine-disclosures">
+              <details open>
+                <summary><strong>{ja ? 'EC2型インスタンスのライフサイクル' : 'EC2-style instance lifecycle'}</strong><Icon name="chevron" size={16} /></summary>
+                <ol class="flow-list">{computeFlow.map(step => <li>{step[locale]}</li>)}</ol>
+              </details>
+              <details>
+                <summary><strong>{ja ? '構成と稼働状態の詳細' : 'Resource configuration and runtime details'}</strong><Icon name="chevron" size={16} /></summary>
+                <p>{arch.computeBody[locale]}</p>
+              </details>
+            </div>
+          </div>
+        </div>
+      </article>
+      <InfrastructureDetails kind="provisioning" locale={locale} />
+    </>}
+    {domain === 'images' && <>
+      <OperatingSystems locale={locale} />
+      <InfrastructureDetails kind="machine" locale={locale} />
+    </>}
+    {domain === 'linux' && <InfrastructureDetails kind="linux" locale={locale} />}
+    {domain === 'security' && <p class="domain-link">{ja ? 'セキュリティの構成図と検証範囲は' : 'The security architecture diagram and validation scope are in '}<a class="inline-link" href="#security">{ja ? 'アーキテクチャ' : 'Architecture'}</a>{ja ? 'にあります。' : '.'}</p>}
+    {domain === 'control' && <details class="stack-details">
+      <summary><strong>{ja ? '技術スタックと役割' : 'Technology stack and roles'}</strong><Icon name="chevron" size={16} /></summary>
+      <div class="tech-grid">{technologies.map(([group, tools]) => <article class="tech-card">
+        <h4>{group[locale]}</h4><dl>{tools.map(([name, reason]) => <div><dt><BrandMark name={name} size={19} />{name}</dt><dd>{reason[locale]}</dd></div>)}</dl>
+      </article>)}</div>
+      <p class="portfolio-stack"><strong>{ja ? 'このポートフォリオ' : 'This portfolio'}</strong> <span>Astro · TypeScript · Tailwind CSS · SVG · GitHub Pages</span></p>
+    </details>}
+
+    <InfrastructureMapping locale={locale} domain={domain} />
+  </section>)}
 </section>

@@ -2,7 +2,7 @@
 
 This portfolio uses the supplied development history. Verifying current behavior will require separately authorized access to the application source and an isolated runtime environment.
 
-## Positioning (portfolio V1.2.0)
+## Positioning (portfolio V1.2.1)
 
 - **Long-term objective:** AWS compatibility.
 - **Current implementation:** selected AWS-inspired resource models and operational workflows. Use "AWS-inspired" for what exists today; use "AWS compatibility" only for the objective.
@@ -27,23 +27,51 @@ This portfolio uses the supplied development history. Verifying current behavior
 | Target operating systems and custom images | Listings show intended workloads. Individual images and exact versions are pending verification | Record approved image source and redistribution rights, checksum, CPU architecture, firmware and host/device prerequisites | Record OS version, image version, launch path, boot and storage/network checks, plus limitations. Verify Windows licensing and commercial subscriptions or entitlements |
 | Image migration and infrastructure portability | Local image migration and CloudFormation export are future objectives | Check AWS import requirements, guest drivers, rights and resource mappings | Validate conversion or import separately from CloudFormation template generation and deployment |
 
-## Status vocabulary
+## Status model
 
-- **Implemented in recorded development history** refers to work in the supplied record. Current coverage can differ.
-- **Partial implementation** marks work whose full scope requires confirmation.
-- **Metadata and validation** covers resource state or configuration analysis. Packet translation, forwarding and firewall enforcement require runtime evidence.
-- **Under development** marks a capability milestone with open implementation or review work.
-- **Planned** includes Network ACLs, VPC Endpoints, Transit Gateway, Elastic Load Balancing, Auto Scaling, advanced IAM, CloudWatch-style monitoring, cost management, console modernization and expanded CloudFormation. Export, template generation and supported AWS deployment are long-term objectives.
-- **Pending verification** marks entries where implementation evidence is insufficient.
+All status labels, definitions and per-resource statuses live in one file: `src/content/status.ts`. The Services view, the Infrastructure Engine tables, the legend, the comparison table and the roadmap read from it. Do not hard-code a status elsewhere. The build fails if a service has no entry, and `.playwright/v12-review.mjs` checks that the catalog's runtime chip equals the Engine table status and that no resource is promoted beyond the allowed set.
+
+### Two axes
+
+- **Resource model** (`model`): definitions, metadata, management APIs, configuration validation and relationships kept by the management layer.
+- **Runtime** (`runtime`): whether virtual machines, networks, packet forwarding, firewalls and guest boots actually work.
+
+A resource can be recorded as a model while its runtime is pending verification. Never treat metadata as proof of runtime behavior.
+
+### Labels (English / 日本語)
+
+| Key | Badge | Meaning |
+| --- | --- | --- |
+| `recorded` | Recorded / 開発記録あり | Implementation is recorded in the supplied development history. Not independently verified in source or at runtime. |
+| `partial` (`partially-implemented`) | Partial / 一部実装 | A subset is recorded. Coverage gaps remain. |
+| `metadata` | Metadata & validation / メタデータ・検証 | Configuration is stored and checked. Packet forwarding or rule enforcement is not claimed. |
+| `developing` | In development / 開発中 | Work is under way. |
+| `planned` | Planned / 開発予定 | Future work, including local-to-AWS export and deployment. |
+| `pending` (`pending-verification`) | Pending verification / 確認待ち | Needs source or runtime evidence before any implementation claim. |
+| `reference` (`architectural-reference`) | Reference / 関連技術 | Design context or a possible approach. |
+
+Technology-level keys (`recorded`, `partially-implemented`, `pending-verification`, `architectural-reference`, `planned`) are used by the Engine details, the AWS-concept tables and the guest catalog. They share the label table above.
+
+### Resource statuses (V1.2.1)
+
+| Resource | Model | Runtime | Runtime boundary |
+| --- | --- | --- | --- |
+| EC2-style compute | Recorded | Recorded | Linux QEMU VM lifecycle recorded. KVM, accepted instance profiles and Windows startup need verification. |
+| VPC | Recorded | Pending verification | Carry-out on host networking not verified. |
+| Subnets | Recorded | Pending verification | Guest placement on host segments not verified. |
+| Route tables | Recorded | Pending verification | Validated as configuration. Kernel routing not verified. |
+| Internet Gateway | Recorded | Pending verification | External connectivity and host forwarding not verified. |
+| Elastic IP | Recorded | Pending verification | Bindings and access behavior need runtime checks. |
+| Public access / SSH | Recorded | Recorded | SSH forwarding workflows recorded. End-to-end reachability needs testing. |
+| NAT Gateway | Metadata & validation | Pending verification | Packet forwarding and address translation not verified. |
+| Security Groups | Partial | Pending verification | Allow/deny enforcement and connection tracking not verified. |
+| Reachability analysis | Metadata & validation | Pending verification | Predictions not yet compared with real traffic. |
+| VPN / Virtual Private Gateway | Pending verification | Pending verification | Not verified. |
+| Storage / volumes | Pending verification | Pending verification | Not verified. |
+| Future services | Planned | Planned | No runtime claim. |
+
+**V1.2.1 correction.** Earlier versions labeled the runtime technology for VPC, Subnet, Route table, Internet Gateway, NAT Gateway and Security Group as "Partially implemented" in the AWS-to-local mapping while the catalog labeled the resource model "Implemented". V1.2.1 separates the two axes explicitly and sets those runtime entries to "Pending verification", which is the more conservative reading of the evidence. No status was promoted.
+
+All thirteen guest operating system and image entries remain "Pending verification". Do not add verified versions without recorded evidence.
 
 Record the reviewed revision, environment, reproducible check and observed result before upgrading a public status. Document missing or unsupported behaviors explicitly. Use sanitized evidence and keep operational state isolated. Avoid compatibility ratios, fabricated metrics and claims of AWS API parity.
-
-## Infrastructure technology status model
-
-The engine, AWS-to-local mapping and guest catalog use these keys from `src/content/infrastructure.ts`.
-
-- `recorded` · 開発履歴で確認済み. Supplied history establishes the scope of the recorded work. This applies to QEMU, Linux, WSL2, Next.js, React, TypeScript, Cloudscape and Node.js as technologies, and to specific workflows where described.
-- `partially-implemented` · 一部実装済み. A configuration or resource-management subset is recorded, with runtime coverage or other gaps identified.
-- `pending-verification` · 実装確認待ち. Confirm integration or image compatibility against the source and relevant runtime before making an implementation claim.
-- `architectural-reference` · 関連技術. Documents technical design context or a possible approach.
-- `planned` · 開発予定. Future work, including local-to-AWS export or deployment.

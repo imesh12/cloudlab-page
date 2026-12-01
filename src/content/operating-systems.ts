@@ -119,8 +119,9 @@ export const guestTargets: GuestTarget[] = [
 ];
 
 export const guestCopy = {
-  title: bi('Operating Systems & Machine Images', '対応OS・マシンイメージ'),
-  note: bi('Target guest operating systems. Individual image availability and boot compatibility are subject to verification.', '対応を想定しているゲストOSです。各OSのイメージ提供状況および起動動作については、実環境での確認が必要です。'),
+  title: bi('Guest operating systems', '想定ゲストOS'),
+  note: bi('Target guest operating systems, grouped by family.', '想定しているゲストOSを系統別に示します。'),
+  shared: bi('For every entry, image availability and boot compatibility are pending verification.', 'すべての項目で、イメージの入手可否と起動互換性は確認待ちです。'),
   licensing: bi('Windows and commercial distributions require applicable virtualization, media-use and redistribution rights. Verify licensing, subscriptions or entitlements with the provider before acquiring, publishing or using images.', 'Windowsや商用ディストリビューションでは、仮想化、メディア利用、再配布に関する権利の確認が必要です。イメージの取得・公開・利用前に、ライセンスやサブスクリプション、利用資格を提供元に確認してください。'),
   image: bi('Image concept', '利用を想定するイメージ'),
   versions: bi('Verified versions', '確認済みバージョン'),

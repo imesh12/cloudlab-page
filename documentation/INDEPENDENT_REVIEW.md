@@ -1,4 +1,4 @@
-# CloudLab portfolio V1.2.0 independent review
+# CloudLab portfolio V1.2.1 review procedure
 
 ## Scope
 
@@ -20,12 +20,12 @@ To run the automated browser review (needs Google Chrome), install its two depen
 
 ```powershell
 cd .playwright; npm install; cd ..
-node .playwright/v12-review.mjs http://localhost:4321/cloudlab-portfolio/
+node .playwright/v12-review.mjs http://localhost:4321/cloudlab-page/
 ```
 
-Open Japanese at `http://localhost:4321/cloudlab-portfolio/` and English at `http://localhost:4321/cloudlab-portfolio/en/`. Follow the links in Technical Overview, including the compute workflow, OS catalog, Linux networking and AWS mapping.
+Open Japanese at `http://localhost:4321/cloudlab-page/` and English at `http://localhost:4321/cloudlab-page/en/`. Use the header navigation and the Infrastructure Engine domain index to reach compute, machine images and guest OS, Linux networking, security and control plane.
 
-Local browser captures are under `.playwright/v12-captures/`. The capture directory is ignored by Git and stays outside the published site.
+Local browser captures are under `.playwright/v121-captures/`. The capture directory is ignored by Git and stays outside the published site.
 
 ## Review points
 
@@ -33,6 +33,6 @@ Local browser captures are under `.playwright/v12-captures/`. The capture direct
 - Review conceptual SVG labels, line legends and mobile layouts in both languages.
 - Verify the portfolio still treats security enforcement, packet forwarding, image availability and guest boot as evidence-dependent. Guest status labels should remain pending until individual images and versions are tested.
 - Review local logo provenance, required owner links, the footer attribution, and the documented generic-icon decisions. Preview assets should resolve under the repository base path.
-- Confirm the real CloudLab showcase still uses placeholders when approved images are absent. Portfolio browser captures are separate review evidence.
+- Confirm the showcase shows the evidence note (and no gallery or navigation item) while approved images are absent. Portfolio browser captures are separate review evidence.
 
 Use `FEATURE_VERIFICATION.md` for the evidence required before changing implementation claims and the [asset credits](../public/branding/technology/ATTRIBUTION.txt) for provenance.

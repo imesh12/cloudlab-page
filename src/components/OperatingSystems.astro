@@ -1,42 +1,49 @@
 ---
 import { guestCopy as t, guestDefaultIcons, guestFamilies, guestFamilyIcons, guestTargets } from '../content/operating-systems';
-import { technologyStatuses } from '../content/infrastructure';
+import { technologyStatuses } from '../content/status';
 import type { Locale } from '../i18n';
 import Icon from './Icon.astro';
 import BrandMark from './BrandMark.astro';
-import SectionHeading from './SectionHeading.astro';
-import InfrastructureDetails from './InfrastructureDetails.astro';
 
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const families = ['linux', 'windows', 'custom'] as const;
+// When several entries in a family share the same image concept, state it once for the family.
+const commonImage = (family: typeof families[number]) => {
+  const counts = new Map<string, number>();
+  for (const guest of guestTargets.filter(item => item.family === family)) counts.set(guest.image.en, (counts.get(guest.image.en) ?? 0) + 1);
+  const [text, count] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+  return count > 1 ? text : undefined;
+};
 ---
-<section class="section section-band" id="operating-systems" aria-labelledby="operating-systems-heading">
-  <div class="shell">
-    <SectionHeading id="operating-systems-heading" title={t.title[locale]} description={t.note[locale]} />
-    <nav class="guest-category-nav" aria-label={locale === 'ja' ? 'ゲストOSとイメージの区分' : 'Guest and image categories'}>
-      <ul>{families.map(family => <li><a href={`#guests-${family}`}><Icon name={guestFamilyIcons[family]} size={17} />{guestFamilies[family][locale]}</a></li>)}</ul>
-      <a class="guest-format-link" href="#image-formats-heading">{locale === 'ja' ? 'ISO・QCOW2・RAWの違い' : 'ISO, QCOW2 and RAW formats'}</a>
-    </nav>
-    <div class="guest-families">
-      {families.map(family => <section class="guest-family" data-guest-family={family} aria-labelledby={`guests-${family}`}>
-        <h3 id={`guests-${family}`}><Icon name={guestFamilyIcons[family]} size={19} />{guestFamilies[family][locale]}</h3>
+<div class="guest-catalog" id="operating-systems" aria-labelledby="operating-systems-heading">
+  <h4 id="operating-systems-heading">{t.title[locale]}</h4>
+  <p class="guest-intro">{t.note[locale]}{locale === 'ja' ? '' : ' '}{t.shared[locale]}</p>
+  <nav class="guest-category-nav" aria-label={locale === 'ja' ? 'ゲストOSとイメージの区分' : 'Guest and image categories'}>
+    <ul>{families.map(family => <li><a href={`#guests-${family}`}><Icon name={guestFamilyIcons[family]} size={17} />{guestFamilies[family][locale]}</a></li>)}</ul>
+    <a class="guest-format-link" href="#image-formats-heading">{locale === 'ja' ? 'ISO・QCOW2・RAWの違い' : 'ISO, QCOW2 and RAW formats'}</a>
+  </nav>
+  <div class="guest-families">
+    {families.map(family => {
+      const shared = commonImage(family);
+      const entries = guestTargets.filter(guest => guest.family === family);
+      return <section class="guest-family" data-guest-family={family} aria-labelledby={`guests-${family}`}>
+        <h5 id={`guests-${family}`}><Icon name={guestFamilyIcons[family]} size={19} />{guestFamilies[family][locale]}<span class="status" data-tech-status="pending-verification">{technologyStatuses['pending-verification'][locale]}</span></h5>
+        {shared && <p class="family-image"><strong>{t.image[locale]}</strong> {entries.find(guest => guest.image.en === shared)?.image[locale]}</p>}
         <div class="guest-grid">
-          {guestTargets.filter(guest => guest.family === family).map(guest => <article class="guest-card">
+          {entries.map(guest => <article class="guest-card">
             <header>
-              <span class="icon-box guest-mark"><BrandMark name={guest.name.en} fallback={guest.icon ?? guestDefaultIcons[family]} size={32} /></span>
-              <div><h4>{guest.name[locale]}{guest.name.en === 'Kali Linux' && <sup>™</sup>}</h4><small>{guestFamilies[family][locale]}</small></div>
+              <span class="icon-box guest-mark"><BrandMark name={guest.name.en} fallback={guest.icon ?? guestDefaultIcons[family]} size={28} /></span>
+              <h6>{guest.name[locale]}{guest.name.en === 'Kali Linux' && <sup>™</sup>}</h6>
             </header>
             <p>{guest.workload[locale]}</p>
-            <dl><div><dt>{t.image[locale]}</dt><dd>{guest.image[locale]}</dd></div>
-              {guest.verifiedVersions && guest.verifiedVersions.length > 0 && <div><dt>{t.versions[locale]}</dt><dd>{guest.verifiedVersions.join(', ')}</dd></div>}
-            </dl>
-            <footer><span class="guest-status" data-tech-status={guest.status}>{technologyStatuses[guest.status][locale]}</span></footer>
+            {guest.image.en !== shared && <dl><div><dt>{t.image[locale]}</dt><dd>{guest.image[locale]}</dd></div></dl>}
+            {guest.verifiedVersions && guest.verifiedVersions.length > 0 && <dl><div><dt>{t.versions[locale]}</dt><dd>{guest.verifiedVersions.join(', ')}</dd></div></dl>}
+            <span class="guest-status sr-only" data-tech-status={guest.status}>{technologyStatuses[guest.status][locale]}</span>
           </article>)}
         </div>
-      </section>)}
-      <aside class="guest-license"><Icon name="file" size={20} /><p>{t.licensing[locale]}</p></aside>
-    </div>
-    <InfrastructureDetails kind="machine" locale={locale} />
+      </section>;
+    })}
+    <aside class="guest-license"><Icon name="file" size={20} /><p>{t.licensing[locale]}</p></aside>
   </div>
-</section>
+</div>

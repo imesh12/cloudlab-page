@@ -4,18 +4,19 @@ Keep Japanese and English aligned. Each paired value in `src/content/` uses `bi(
 
 | Content | File |
 | --- | --- |
-| Project identity, metadata, overview, objectives and capability cards | `src/content/project.ts` |
-| Category filters, service entries, status vocabulary and comparison | `src/content/services.ts` |
+| Project identity, navigation, metadata, overview, objectives, evidence note | `src/content/project.ts` |
+| Category filters, service entries and the comparison table | `src/content/services.ts` |
+| **Status labels, definitions and every resource's model/runtime status** | `src/content/status.ts` (single source of truth) |
 | Architecture labels and explanations | `src/content/architecture.ts` |
 | SVG coordinates, connectors and diagram labels | `src/components/Diagram.astro` |
-| Infrastructure responsibilities, technical overview anchors, technology statuses and AWS-to-local mappings | `src/content/infrastructure.ts` |
+| Infrastructure Engine domains, responsibilities and AWS-concept mappings | `src/content/infrastructure.ts` |
 | Guest OS families, target workloads, image concepts and verified versions | `src/content/operating-systems.ts` |
 | Machine images, provisioning and Linux networking explanations | `src/content/infrastructure-architecture.ts` |
 | Desktop and mobile workflow nodes, labels and connectors | `src/content/infrastructure-diagrams.ts`, rendered by `src/components/InfrastructureDiagram.astro` |
 | Case studies, QA, technologies, profile and roadmap | `src/content/engineering.ts` |
 | Screenshot titles, descriptions and availability | `src/content/showcase.ts` |
 
-For each service, retain the AWS role, CloudLab objective, implementation approach, limitations, related resources and status. Use `futureServices` for planned entries. Review the corresponding capability and comparison entries whenever supporting evidence changes. See [Feature verification](FEATURE_VERIFICATION.md) for the evidence required for each kind of claim.
+For each service, retain the AWS role, CloudLab objective, implementation approach, limitations, related resources and status. Use `futureServices` for planned entries. Set the service's `model` and `runtime` status in `src/content/status.ts`, never inline; the build fails if a service has no entry. Review the corresponding capability and comparison entries whenever supporting evidence changes. See [Feature verification](FEATURE_VERIFICATION.md) for the evidence required for each kind of claim.
 
 Update engine tags and their detail text together. Pending technologies belong in `candidates`, which produces dashed labels. Add both language labels for each mapping and preserve separate wording for configured reachability and actual forwarding. New diagram variants should include accessible descriptions and a layout that retains legible labels at mobile widths.
 
@@ -26,3 +27,7 @@ Add reviewed logo files under `public/branding/technology/` and register them in
 Change the roadmap when implementation evidence or project direction changes. Milestones represent capabilities and carry status independently. Keep deployment to AWS labeled as a long-term objective until there is evidence of a supported workflow.
 
 Set approved name, title, contact links and portfolio repository URL in the `project` object in `src/content/project.ts`. Fields with empty values are hidden where appropriate. Keep the public version free of private contact details and internal source links.
+
+## Page structure (V1.2.1)
+
+Sections render in this order, and the header navigation in `src/content/project.ts` must keep the same order: Overview, Services, Architecture, Infrastructure Engine, Showcase (only with approved screenshots), Engineering, Roadmap, Developer. Each service has one primary explanation in the Services view. AWS-concept-to-technology rows appear once, inside the matching Infrastructure Engine domain (`mappingDomain` in `src/content/infrastructure.ts`). Other sections link to them instead of repeating them.

@@ -1,6 +1,6 @@
 # Publish to GitHub Pages
 
-The proposed production URL is `https://imesh12.github.io/cloudlab-portfolio/`. Verify the repository owner, name, Pages source, domain and publication authorization before enabling or running deployment.
+The production URLs are `https://imesh12.github.io/cloudlab-page/` (Japanese) and `https://imesh12.github.io/cloudlab-page/en/` (English), published from the repository `https://github.com/imesh12/cloudlab-page`. The default Astro `base` is `/cloudlab-page`. Verify the repository owner, name, Pages source, domain and publication authorization before enabling or running deployment.
 
 1. After authorization, place the reviewed portfolio source and `pnpm-lock.yaml` in the intended repository. In repository settings, select **GitHub Actions** as the Pages source.
 2. For a different production origin or path, set the `CLOUDLAB_SITE` and `CLOUDLAB_BASE` Actions variables. `CLOUDLAB_SITE` is the origin only. `CLOUDLAB_BASE` starts with a slash and has no trailing slash, for example `/my-portfolio`. For origin-root hosting, use `/`.
