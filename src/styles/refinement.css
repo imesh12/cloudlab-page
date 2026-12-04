@@ -117,6 +117,13 @@
   .architecture-card > header { padding-inline: var(--space-2); }
 }
 
+/* R4 Japanese wrapping: phrase-aware breaking (word-break: auto-phrase, strict kinsoku) for the whole page, not only paragraphs.
+   Table cells, captions, links and labels previously fell back to per-character wrapping, which split katakana compounds
+   such as ブロックデバイ|ス. The property inherits, so every descendant of main/footer is covered. `overflow-wrap` is untouched:
+   it remains the safety net that prevents horizontal overflow when a single phrase is wider than its box. */
+:lang(ja) :is(main, footer, .site-header) { word-break: auto-phrase; line-break: strict; }
+:lang(ja) :is(td, th, figcaption, dt, small, .status, .service-name) { text-wrap: pretty; }
+
 /* ---- Touch targets (R2 P3-9) ---- */
 @media (max-width: 780px) {
   .engine-index a, .filter-list button, .interview-nav a, .guest-category-nav a { min-height: 44px; }
@@ -148,3 +155,50 @@ sup { font-size: var(--text-label); line-height: 0; }
   :lang(ja) :is(summary strong, h2, h3, h4, h5, h6) { overflow-wrap: anywhere; }
 }
 @media (max-width: 365px) { .engine-blueprint .engine-diagram-compact text.diagram-meta { font-size: 13.8px; } }
+
+/* ======================================================================
+   R4: final polish
+   ====================================================================== */
+
+/* ---- Service lists: grid shape follows item count, so no row ends on a lone card (R3 limitation 2) ----
+   even counts: 2 columns. 1 item: one full row. 3 items: 3 columns where cards are wide enough, else 1 column.
+   11 items: filled column by column, 4/4/3 at >=1100px (the short column ends a cell early at the bottom instead of leaving a
+   half-empty row), a single compact column below that. DOM order equals reading order in every case. */
+.accordion-list:is([data-count="1"], [data-count="3"], [data-count="11"]) { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) {
+  .accordion-list[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .accordion-list[data-count="11"] { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; }
+  /* narrow cards: the status chip sits under the title instead of squeezing it */
+  :is(.accordion-list[data-count="3"], .accordion-list[data-count="11"]) summary { grid-template-columns: auto minmax(0, 1fr) auto; }
+  :is(.accordion-list[data-count="3"], .accordion-list[data-count="11"]) summary .status { grid-column: 2; justify-self: start; }
+  :is(.accordion-list[data-count="3"], .accordion-list[data-count="11"]) summary > svg:last-child { grid-column: 3; grid-row: 1 / span 2; }
+}
+
+/* ---- R4: room for long Japanese compounds in tight boxes ---- */
+@media (max-width: 1100px) { .progress-grid li, .release-roadmap article { padding-inline: var(--space-4); } }
+@media (max-width: 365px) {
+  .accordion-list summary { gap: var(--space-2); padding-inline: var(--space-2); }
+  .accordion-list .icon-box { width: 30px; height: 30px; }
+}
+
+/* ---- R4: interactive target sizes ----
+   WCAG 2.2 SC 2.5.8 (AA) asks for 24x24 CSS px unless an exception applies (inline links in running text, spacing, equivalent control).
+   Links that stand alone on their own line are not "inline", so they get a 24px floor everywhere and a 44px touch target on phones.
+   Links inside sentences deliberately keep their natural line height so paragraphs stay compact. */
+.domain-link a, .service-evidence a, .technical-references a, .core-paths strong > a, .footer nav a, .footer-links a {
+  display: inline-flex; align-items: center; min-height: 24px;
+}
+.table-wrap tbody th a { display: inline-block; padding-block: 2px; }
+.language a { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; }
+@media (max-width: 780px) {
+  .domain-link a, .service-evidence a, .technical-references a, .core-paths strong > a, .footer nav a, .footer-links a { min-height: 44px; }
+  .language a { min-width: 44px; min-height: 44px; }
+  .mobile-menu > summary { min-width: 44px; min-height: 44px; }
+}
+/* Disclosure headers: the whole header row is the control, so it gets a 44px target at every width. */
+.responsibility-card details > summary, .status-definitions-details > summary, .progress-method > summary { min-height: 44px; display: flex; align-items: center; gap: var(--space-2); }
+/* Scope strip: the four path names are links that stand alone on their line. */
+.scope-grid strong > a { display: inline-flex; align-items: center; min-height: 24px; }
+@media (max-width: 780px) { .scope-grid strong > a { min-height: 44px; } }
+/* At 320px the header row (brand, language switch, menu button) cannot fit 44px language targets; 36px still exceeds WCAG 2.2 AA (24px). */
+@media (max-width: 365px) { .language a { min-width: 36px; min-height: 40px; } .language { padding-left: var(--space-1); gap: 2px; } }

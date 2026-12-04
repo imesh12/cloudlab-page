@@ -21,9 +21,9 @@
   /* R3 design tokens: one spacing scale, one card layout, one reading measure, one type ramp. */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
   --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
-  --section-pad: clamp(56px, 6.4vw, 96px);        /* section top/bottom padding */
+  --section-pad: clamp(44px, 4.4vw, 64px);        /* section top/bottom padding */
   --heading-gap: clamp(24px, 2.4vw, 32px);        /* section heading -> content */
-  --block-gap: clamp(32px, 3.4vw, 48px);          /* between sub-blocks inside a section */
+  --block-gap: clamp(28px, 3vw, 40px);            /* between sub-blocks inside a section */
   --card-gap: clamp(12px, 1.4vw, 20px);           /* grid gap between sibling cards */
   --card-pad: clamp(16px, 1.7vw, 24px);           /* internal padding, standard card */
   --card-pad-lg: clamp(16px, 2.3vw, 32px);        /* internal padding, container card */
@@ -32,4 +32,18 @@
   --text-caption: .8125rem;                       /* 13px */
   --text-body-sm: .9375rem;                       /* 15px */
   --track-display: -.035em;                       /* EN display tracking (JA overrides to -.03em/-.015em) */
+
+  /* R4 semantic type scale. Roles, not one-off sizes. Diagram/SVG text and the hero/section display clamps are the only intentional exceptions. */
+  --fs-caption: .75rem;     /* 12px: status chips, eyebrows, figcaptions, metadata */
+  --fs-support: .875rem;    /* 14px: labels, table cells, definition terms, buttons, supporting text */
+  --fs-body: .9375rem;      /* 15px: card and detail body text */
+  --fs-md: 1rem;            /* 16px: base, small card headings, lead-in text */
+  --fs-lg: 1.0625rem;       /* 17px: introductory paragraphs, card headings */
+  --fs-xl: 1.15rem;         /* 18.4px: sub-section headings, hero lead */
+  --fs-title: clamp(1.2rem, 2vw, 1.6rem);   /* engine / component title */
+  --fs-domain: clamp(1.35rem, 2.3vw, 1.95rem); /* domain / architecture heading */
+  --lh-heading: 1.25;       /* headings and titles */
+  --lh-ui: 1.4;             /* chips, labels, compact controls */
+  --lh-body: 1.65;          /* running text (Japanese raises it to --lh-body-ja) */
+  --lh-body-ja: 1.85;
 }
