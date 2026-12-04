@@ -34,12 +34,12 @@ const vpcChips = ['VPC', 'Subnets', 'Route tables', 'Internet Gateway', 'NAT Gat
         <p>{summary[locale]}</p>
         <ul class="technology-tags">
           {chips.map(technology => <li><BrandMark name={technology} size={17} /><span>{technology}{technology === 'Node.js' && <sup>®</sup>}</span></li>)}
-          {candidates?.map(technology => <li class="candidate"><BrandMark name={technology} size={17} />{technology}<span class="sr-only"> · {technologyStatuses['pending-verification'][locale]}</span></li>)}
+          {candidates?.map(technology => <li class="candidate"><BrandMark name={technology} size={17} />{technology}<span class="sr-only"> · {technologyStatuses['architectural-reference'][locale]}</span></li>)}
         </ul>
         <details>
           <summary>{t.expand[locale]} <Icon name="chevron" size={16} /></summary>
           <dl>{details.map(([status, description]) => <div>
-            <dt>{technologyStatuses[status][locale]}</dt><dd>{description[locale]}</dd>
+            <dt>{technologyStatuses[status === 'pending-verification' ? 'architectural-reference' : status][locale]}</dt><dd>{description[locale]}</dd>
           </div>)}</dl>
         </details>
       </article>)}
@@ -67,7 +67,7 @@ const vpcChips = ['VPC', 'Subnets', 'Route tables', 'Internet Gateway', 'NAT Gat
       <section class="engine-detail launch-workflow" id="launch-workflow" aria-labelledby="launch-workflow-heading">
         <header>
           <h4 class="engine-title" id="launch-workflow-heading">{ja ? '実際のコンソールでの起動フロー' : 'A real launch workflow'}</h4>
-          <p>{ja ? '実際のコンソールでインスタンスを起動する様子です。マシンイメージの選択から、起動前の構成確認まで。これは設定画面の確認であり、ゲストの起動やネットワーク到達性そのものを証明するものではありません。' : 'Launching an instance in the actual console, from image selection to the pre-launch configuration review. This demonstrates the configuration workflow; it does not by itself confirm guest boot or network connectivity.'}</p>
+          <p>{ja ? "ローカルのマシンイメージを選び、コンピュート、キーペア、ネットワーク、ストレージの設定を確認して起動を要求します。2枚の画面は、その設定フローを示しています。" : "Choose a local machine image, then review compute, key pair, networking and storage before submitting the launch request. These two screens show the configuration workflow."}</p>
         </header>
         <div class="shot-pair">
           <div>
@@ -87,7 +87,7 @@ const vpcChips = ['VPC', 'Subnets', 'Route tables', 'Internet Gateway', 'NAT Gat
       <section class="engine-detail" aria-labelledby="ami-catalog-heading">
         <header>
           <h4 class="engine-title" id="ami-catalog-heading">{ja ? 'マシンイメージカタログ' : 'The machine image catalog'}</h4>
-          <p>{ja ? '2件のローカルマシンイメージが登録され、Availableと表示されています（Kali LinuxのカスタムQEMUイメージとUbuntu 24.04 WSLイメージ）。カタログの在庫表示は登録イメージのメタデータを示すものであり、ゲストの起動成功やネットワーク到達性の確認を意味しません。' : 'Two local machine images are registered and shown as Available: a custom Kali Linux QEMU image and an Ubuntu 24.04 WSL image. Catalog availability reflects registered image metadata; it does not confirm a successful guest boot or verified network connectivity.'}</p>
+          <p>{ja ? "カタログでは登録済みのローカルイメージと、OS、アーキテクチャ、状態を一覧できます。「Available」はイメージの登録状態を示し、ゲストの起動は別の段階です。" : "The catalog lists registered local machine images and their OS, architecture and state. Catalog availability describes a registered image. Guest boot is a separate outcome."}</p>
         </header>
         <ConsoleShot id="ec2-ami-catalog" locale={locale} frameLabel="CloudLab / AMI Catalog" anchorId="ami-catalog-shot" />
       </section>
@@ -99,7 +99,7 @@ const vpcChips = ['VPC', 'Subnets', 'Route tables', 'Internet Gateway', 'NAT Gat
           <ConsoleShot id="vpc-dashboard" locale={locale} frameLabel="CloudLab / VPC" anchorId="vpc-dashboard-shot" />
           <div class="shot-split-copy">
             <h4 class="engine-title" id="vpc-dashboard-heading">{ja ? 'VPCダッシュボード' : 'The VPC dashboard'}</h4>
-            <p>{ja ? 'VPC・サブネット・ルートテーブル・ゲートウェイ・セキュリティグループの登録状況が一覧できます。画面内の注記のとおり、ローカルのVPCとセキュリティグループはDockerネットワークとポート公開ポリシーでAWSの挙動を模したものであり、パケットレベルのAWSネットワーキングではありません。ダッシュボードの表示は管理UIとリソース数を示すものであり、それ自体はパケット転送やネットワーク分離を証明しません。' : "Registered VPCs, subnets, route tables, gateways and security groups, all in one view. As the console itself notes, CloudLab's local VPC and security groups simulate AWS behavior using Docker networks and a port-publishing policy — not packet-level AWS networking. Dashboard availability confirms the management UI and resource counts; it does not, by itself, confirm packet forwarding or network isolation."}</p>
+            <p>{ja ? "VPC、サブネット、経路、ゲートウェイ、セキュリティグループを一つの画面にまとめています。画面ではローカルの動作を模擬する仕組みとしてDockerネットワークとポート公開を説明し、管理リソースの件数を表示しています。" : "The dashboard brings VPCs, subnets, routes, gateways and security groups into one view. The console describes Docker networks and port publishing for local simulation. The dashboard shows the management view and resource counts."}</p>
             <ul class="hero-tags">{vpcChips.map(chip => <li>{chip}</li>)}</ul>
             <p class="domain-link">{ja ? '仮想ネットワークのアーキテクチャ図は' : 'The virtual network architecture diagram is in '}<a class="inline-link" href="#network">{ja ? 'アーキテクチャ' : 'Architecture'}</a>{ja ? 'にあります。' : '.'}</p>
           </div>
@@ -111,7 +111,7 @@ const vpcChips = ['VPC', 'Subnets', 'Route tables', 'Internet Gateway', 'NAT Gat
       <section class="engine-detail" id="key-pair-management" aria-labelledby="key-pair-management-heading">
         <header>
           <h4 class="engine-title" id="key-pair-management-heading">{ja ? 'キーペア管理' : 'Key pair management'}</h4>
-          <p>{ja ? 'キーペアページには、登録済みのED25519キーペアがSHA-256フィンガープリントと公開鍵のみで一覧表示されます。秘密鍵のバイト列はレジストリに保存されません。キーペア作成ダイアログでは、名前の指定とキー種別（ED25519またはRSA）の選択ができます。これらの画面はキー管理と作成を示すものであり、SSH接続の成功やセキュリティグループのルール適用そのものを証明するものではありません。' : 'The Key Pairs page lists registered ED25519 key pairs by SHA-256 fingerprint and public key only — private key bytes are never stored in the registry. The Create key pair dialog lets an operator name a new pair and choose its type (ED25519 or RSA). These screens show key management and creation; they do not demonstrate a successful SSH connection or confirm security-group rule enforcement, which are evaluated separately.'}</p>
+          <p>{ja ? "管理画面では登録済みの公開鍵とSHA-256フィンガープリントを一覧できます。作成画面では名前と鍵の種類（ED25519またはRSA）を選択します。SSH接続やポリシー適用は実行時の機能です。" : "The console lists registered keys by public key and SHA-256 fingerprint. The creation dialog takes a name and key type (ED25519 or RSA). SSH sessions and policy enforcement are runtime behaviors."}</p>
         </header>
         <div class="shot-pair">
           <ConsoleShot id="ec2-key-pairs" locale={locale} frameLabel="CloudLab / Key Pairs" />

@@ -1,4 +1,4 @@
-// Browser review for the CloudLab portfolio (v1.3.0 structure).
+// Browser review for the CloudLab portfolio (v1.4.0 structure).
 // Usage: node .playwright/v12-review.mjs http://localhost:4321/cloudlab-page/
 import assert from 'node:assert/strict';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
@@ -9,7 +9,7 @@ import { chromium } from 'playwright-core';
 const require = createRequire(import.meta.url);
 const base = new URL(process.argv[2]);
 const SITE = process.env.CLOUDLAB_EXPECTED_SITE || 'https://imesh12.github.io';
-const captureRoot = '.playwright/v13-captures';
+const captureRoot = '.playwright/v140-captures';
 await mkdir(captureRoot, { recursive: true });
 
 // Production base path must be the new repository name, and the build must not mention the old one.
@@ -68,13 +68,13 @@ try {
         const label = n => (n?.dataset.resource ?? '');
         const services = [...document.querySelectorAll('#catalog-results [data-resource]')].map(n => ({
           name: label(n), future: n.hasAttribute('data-future'),
-          model: n.querySelector('[data-model-status]')?.dataset.modelStatus ?? null,
-          runtime: n.querySelector('[data-runtime-status]')?.dataset.runtimeStatus ?? null,
+          model: n.dataset.modelStatus ?? null,
+          runtime: n.dataset.runtimeStatus ?? null,
         }));
-        const mapping = Object.fromEntries([...document.querySelectorAll('.infrastructure-mapping tbody tr[data-aws-concept]')].map(tr => [tr.dataset.awsConcept, tr.querySelector('.status').dataset.techStatus]));
+        const mapping = Object.fromEntries([...document.querySelectorAll('.infrastructure-mapping tbody tr[data-aws-concept]')].map(tr => [tr.dataset.awsConcept, tr.dataset.techStatus]));
         return {
           guestFamilies: [...document.querySelectorAll('.guest-family')].map(node => [node.dataset.guestFamily, node.querySelectorAll('.guest-card').length]),
-          guestStatuses: [...document.querySelectorAll('.guest-card .guest-status')].map(node => node.dataset.techStatus),
+          guestStatuses: [...document.querySelectorAll('.guest-card')].map(node => node.dataset.guestStatus),
           services, mapping,
           mappingCount: Object.keys(mapping).length,
           responsibilityCards: document.querySelectorAll('.responsibility-card').length,
@@ -84,6 +84,14 @@ try {
           showcaseSection: document.querySelectorAll('#showcase').length,
           evidenceLinks: document.querySelectorAll('.evidence-index a').length,
           embeddedScreenshots: document.querySelectorAll('[data-screenshot] img').length,
+          screenshotSources: [...document.querySelectorAll('[data-screenshot] img')].map(node => node.getAttribute('src')),
+          targetLayers: document.querySelectorAll('#target-architecture .target-layers li').length,
+          targetDomains: document.querySelectorAll('#target-architecture .target-domains li').length,
+          targetDestinations: document.querySelectorAll('#target-architecture .target-destinations li').length,
+          progress: Object.fromEntries([...document.querySelectorAll('[data-progress-domain]')].map(node => [node.dataset.progressDomain, node.dataset.developmentStage])),
+          numericProgress: document.querySelectorAll('#development-progress progress, #development-progress [role="progressbar"]').length,
+          roadmapMilestones: document.querySelectorAll('.roadmap > li').length,
+          quickReferenceLinks: document.querySelectorAll('#aws-comparison tbody a[href^="#service-"]').length,
           domainIds: [...document.querySelectorAll('.engine-index a')].map(node => node.hash.slice(1)),
           // Hero now carries id="hero" too (the evidence index's "Management console" link targets it),
           // but it was never one of the nav-driven page sections, so it's excluded here as before.
@@ -101,7 +109,7 @@ try {
       assert.deepEqual(model.guestFamilies, [['linux', 8], ['windows', 2], ['custom', 3]]);
       assert.equal(model.guestStatuses.length, 13);
       assert.ok(model.guestStatuses.every(status => status === 'pending-verification'), 'no guest OS may be promoted without evidence');
-      assert.equal(model.services.filter(s => !s.future).length, 12);
+      assert.equal(model.services.filter(s => !s.future).length, 16);
       assert.equal(model.services.filter(s => s.future).length, 10);
       assert.ok(model.services.filter(s => s.future).every(s => s.model === null && s.runtime === null), 'future services carry no model/runtime chips');
       assert.equal(model.mappingCount, 16);
@@ -112,6 +120,20 @@ try {
       assert.equal(model.evidenceLinks, 5, 'evidence index links to all 5 embedded-screenshot locations');
       // All 7 approved, privacy-reviewed screenshots are embedded exactly once across the page.
       assert.equal(model.embeddedScreenshots, 7, 'all 7 approved screenshots are embedded exactly once');
+      assert.deepEqual(model.screenshotSources.map(source => source.split('/').at(-1)).sort(), [
+        'console-services.webp', 'ec2-ami-catalog.webp', 'ec2-create-key-pair.webp', 'ec2-key-pairs.webp',
+        'ec2-launch-configuration.webp', 'ec2-launch-instance.webp', 'vpc-dashboard.webp',
+      ]);
+      assert.deepEqual([model.targetLayers, model.targetDomains, model.targetDestinations], [3, 3, 2]);
+      assert.deepEqual(model.progress, {
+        console: 'foundation', compute: 'foundation', images: 'console', storage: 'scope', vpc: 'configuration',
+        security: 'developing', 'advanced-network': 'planned', automation: 'planned', operations: 'planned', aws: 'planned',
+      });
+      assert.equal(model.numericProgress, 0, 'milestone-only data must not render a progress bar');
+      assert.equal(model.roadmapMilestones, 8);
+      assert.equal(model.quickReferenceLinks, 26);
+      assert.equal(new Set(model.services.map(service => service.name)).size, 26, 'one primary explanation per service');
+      assert.doesNotMatch(await page.locator('main').textContent(), /pending verification|requires verification|unverified|確認待ち|確認中|要確認|確認が必要/i);
       assert.deepEqual(model.domainIds, domains);
       assert.deepEqual(model.sectionIds, sectionOrder, 'section order');
       assert.deepEqual(model.navIds, sectionOrder, 'header navigation order equals page order');
@@ -130,6 +152,9 @@ try {
       assert.deepEqual([byName['NAT Gateway'].model, byName['NAT Gateway'].runtime], ['metadata', 'pending-verification']);
       assert.deepEqual([byName.VPC.model, byName.VPC.runtime], ['recorded', 'pending-verification']);
       assert.deepEqual([byName['Security Groups'].model, byName['Security Groups'].runtime], ['partial', 'pending-verification']);
+      for (const name of ['AMI', 'Key Pairs', 'Elastic Network Interfaces', 'Virtual Private Gateway']) {
+        assert.deepEqual([byName[name].model, byName[name].runtime], ['pending', 'pending-verification']);
+      }
       checks.push({ ...model, services: model.services.map(s => [s.name, s.model, s.runtime]) });
 
       const layout = await page.evaluate(() => {
@@ -203,7 +228,7 @@ try {
       assert.ok(top >= clearance - 2, `${id} hidden behind sticky navigation (top ${top}, clearance ${clearance})`);
     }
     for (const selector of ['.responsibility-card details', '.engine-detail-machine details', '.engine-detail-linux details:nth-child(2)', '#engine-compute .engine-disclosures details:nth-child(2)',
-      '.provisioning-details', '.domain-mapping', '.stack-details', '.compare-view', '.future-group']) {
+      '.provisioning-details', '.domain-mapping', '.stack-details', '.compare-view', '.future-group', '.progress-method']) {
       const details = page.locator(selector).first();
       const wasOpen = await details.evaluate(node => node.open);
       await details.locator('> summary, summary').first().focus();
@@ -223,6 +248,13 @@ try {
     assert.equal(await page.locator('.future-group').evaluate(node => node.open), false);
     await page.locator('[data-service="networking"] summary').first().click();
     assert.equal(await page.locator('[data-service="networking"][open]').count(), 1);
+    await page.locator('[data-filter="networking"]').click();
+    const quickReference = page.locator('#aws-comparison');
+    await quickReference.locator('summary').click();
+    await quickReference.locator('a[href="#service-aws-cloudformation"]').click();
+    assert.equal(new URL(page.url()).hash, '#service-aws-cloudformation');
+    assert.equal(await page.locator('#service-aws-cloudformation').evaluate(node => node.open && !node.hidden), true);
+    assert.equal(await page.locator('.future-group').evaluate(node => node.open && !node.hidden), true);
 
     // Mobile menu: Enter opens, Escape closes, a link navigates and closes it.
     await page.setViewportSize({ width: 390, height: 844 });
@@ -256,7 +288,7 @@ try {
   for (const locale of ['ja', 'en']) {
     const plain = await browser.newPage({ javaScriptEnabled: false, reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
     await plain.goto(routeFor(locale).href, { waitUntil: 'load' });
-    assert.equal(await plain.locator('[data-service]').count(), 22, 'all services remain readable');
+    assert.equal(await plain.locator('[data-service]').count(), 26, 'all services remain readable');
     assert.equal(await plain.locator('[data-filters]').evaluate(node => node.hidden), true, 'filters are hidden without JavaScript');
     await plain.locator('.engine-index a[href="#engine-linux"]').click();
     assert.equal(new URL(plain.url()).hash, '#engine-linux');
@@ -305,8 +337,8 @@ try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(route.href, { waitUntil: 'networkidle' });
     await page.screenshot({ path: `${captureRoot}/${locale}-hero-1440.png` });
-    await page.addStyleTag({ content: 'header, .header { position: static !important; } .engine-index { position: static !important; }' });
-    for (const id of ['overview', 'services', 'architecture', 'infrastructure-engine', 'engine-compute', 'engine-images', 'engine-linux', 'engine-security', 'engine-control', 'showcase', 'engineering', 'roadmap', 'developer']) {
+    await page.addStyleTag({ content: 'header, .header { position: static !important; } .engine-index { position: static !important; } .skip-link:not(:focus) { visibility: hidden; }' });
+    for (const id of ['overview', 'services', 'architecture', 'target-architecture', 'infrastructure-engine', 'engine-compute', 'engine-images', 'engine-linux', 'engine-security', 'engine-control', 'showcase', 'engineering', 'roadmap', 'development-progress', 'developer']) {
       await page.locator('#' + id).screenshot({ path: `${captureRoot}/${locale}-${id}-1440.png` });
     }
     await page.setViewportSize({ width: 390, height: 844 });
@@ -315,7 +347,7 @@ try {
     await page.locator('.mobile-menu summary').click();
     await page.screenshot({ path: `${captureRoot}/${locale}-menu-390.png` });
     await page.keyboard.press('Escape');
-    await page.addStyleTag({ content: 'header, .header { position: static !important; }' });
+    await page.addStyleTag({ content: 'header, .header { position: static !important; } .skip-link:not(:focus) { visibility: hidden; }' });
     for (const id of ['services', 'engine-compute', 'engine-images', 'engine-linux', 'showcase', 'engineering']) {
       await page.locator('#' + id).screenshot({ path: `${captureRoot}/${locale}-${id}-390.png` });
     }

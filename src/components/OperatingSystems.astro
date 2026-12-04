@@ -1,6 +1,5 @@
 ---
 import { guestCopy as t, guestDefaultIcons, guestFamilies, guestFamilyIcons, guestTargets } from '../content/operating-systems';
-import { technologyStatuses } from '../content/status';
 import type { Locale } from '../i18n';
 import Icon from './Icon.astro';
 import BrandMark from './BrandMark.astro';
@@ -28,10 +27,10 @@ const commonImage = (family: typeof families[number]) => {
       const shared = commonImage(family);
       const entries = guestTargets.filter(guest => guest.family === family);
       return <section class="guest-family" data-guest-family={family} aria-labelledby={`guests-${family}`}>
-        <h5 id={`guests-${family}`}><Icon name={guestFamilyIcons[family]} size={19} />{guestFamilies[family][locale]}<span class="status" data-tech-status="pending-verification">{technologyStatuses['pending-verification'][locale]}</span></h5>
+        <h5 id={`guests-${family}`}><Icon name={guestFamilyIcons[family]} size={19} />{guestFamilies[family][locale]}</h5>
         {shared && <p class="family-image"><strong>{t.image[locale]}</strong> {entries.find(guest => guest.image.en === shared)?.image[locale]}</p>}
         <div class="guest-grid">
-          {entries.map(guest => <article class="guest-card">
+          {entries.map(guest => <article class="guest-card" data-guest-status={guest.status}>
             <header>
               <span class="icon-box guest-mark"><BrandMark name={guest.name.en} fallback={guest.icon ?? guestDefaultIcons[family]} size={28} /></span>
               <h6>{guest.name[locale]}{guest.name.en === 'Kali Linux' && <sup>™</sup>}</h6>
@@ -39,7 +38,6 @@ const commonImage = (family: typeof families[number]) => {
             <p>{guest.workload[locale]}</p>
             {guest.image.en !== shared && <dl><div><dt>{t.image[locale]}</dt><dd>{guest.image[locale]}</dd></div></dl>}
             {guest.verifiedVersions && guest.verifiedVersions.length > 0 && <dl><div><dt>{t.versions[locale]}</dt><dd>{guest.verifiedVersions.join(', ')}</dd></div></dl>}
-            <span class="guest-status sr-only" data-tech-status={guest.status}>{technologyStatuses[guest.status][locale]}</span>
           </article>)}
         </div>
       </section>;

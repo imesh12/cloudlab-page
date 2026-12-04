@@ -1,0 +1,39 @@
+---
+import type { Locale } from '../i18n';
+import { bi } from '../i18n';
+import Icon from './Icon.astro';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const ja = locale === 'ja';
+const layers = [
+  ['monitor', bi('Unified management console', '統合管理コンソール')],
+  ['braces', bi('Infrastructure management APIs', 'インフラ管理API')],
+  ['layers', bi('Resource control plane', 'リソース制御プレーン')],
+] as const;
+const domains = [
+  ['cpu', bi('Compute & storage', 'コンピュートとストレージ'), bi('Virtualization, machine images and storage management', '仮想化、マシンイメージ、ストレージ管理')],
+  ['network', bi('Networking & security', 'ネットワークとセキュリティ'), bi('Virtual networking, network security and identity & access management', '仮想ネットワーク、ネットワークセキュリティ、ID・アクセス管理')],
+  ['waypoints', bi('Operations & automation', '運用と自動化'), bi('Monitoring, logging, load balancing and infrastructure orchestration', '監視、ログ管理、負荷分散、インフラ構成管理')],
+] as const;
+---
+<article class="architecture-card target-architecture" id="target-architecture" aria-labelledby="target-architecture-heading">
+  <header>
+    <span class="status status-planned">{ja ? '目標アーキテクチャ' : 'Planned target system'}</span>
+    <h3 id="target-architecture-heading">{ja ? '完成時の目標アーキテクチャ' : 'Target System Architecture'}</h3>
+    <p>{ja ? 'コンピュート、ネットワーク、運用機能が同じリソースモデルを共有し、ローカルでの実行と、将来のAWSへの展開につながる構想です。' : 'The completed platform would use a shared resource model across compute, networking and operations, with local execution and a future export path to AWS.'}</p>
+  </header>
+  <figure class="blueprint target-map">
+    <ol class="target-layers">
+      {layers.map(([icon, label]) => <li><Icon name={icon} size={18} />{label[locale]}</li>)}
+    </ol>
+    <ul class="target-domains">
+      {domains.map(([icon, title, items]) => <li><strong><Icon name={icon} size={18} />{title[locale]}</strong><span>{items[locale]}</span></li>)}
+    </ul>
+    <ul class="target-destinations">
+      <li><Icon name="server" size={18} />{ja ? 'ローカルインフラでの実行' : 'Local infrastructure execution'}</li>
+      <li class="target-aws"><Icon name="file" size={18} />{ja ? '将来：CloudFormationでAWSに展開' : 'Future: deploy to AWS through CloudFormation'}</li>
+    </ul>
+    <figcaption>{ja ? '管理・制御、機能領域、実行先の順に示した、完成時の構成案。' : 'Planned architecture, from management and control to platform capabilities and execution targets.'}</figcaption>
+  </figure>
+  <p class="domain-link"><a class="inline-link" href="#system">{ja ? '現在の設計を見る' : 'Explore the current design'}</a> · <a class="inline-link" href="#development-progress">{ja ? '開発進捗を見る' : 'See development progress'}</a></p>
+</article>

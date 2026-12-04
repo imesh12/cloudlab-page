@@ -1,0 +1,54 @@
+.hero .hero-copy h1 { font-size: clamp(2.45rem, 5.15vw, 4.85rem); text-wrap: balance; }
+:lang(ja) .hero .hero-copy h1 {
+  font-size: clamp(1.92rem, 3.7vw, 3.45rem);
+  word-break: auto-phrase;
+  text-wrap: wrap;
+}
+
+.target-architecture > header .status { margin-bottom: 10px; }
+.target-map { display: grid; gap: 20px; padding: clamp(12px, 3vw, 30px); }
+.target-map :is(ol, ul) { display: grid; gap: 10px; min-width: 0; }
+.target-layers, .target-domains { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.target-destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.target-map li { min-width: 0; padding: 10px 13px; border: 1px solid var(--color-line); border-radius: 7px; background: var(--color-surface); color: var(--color-ink); }
+.target-map :is(.target-layers, .target-destinations) li, .target-domains strong { display: flex; align-items: center; gap: 8px; }
+.target-layers li { border-color: #6d4d35; }
+.target-map svg { color: var(--color-cool); }
+.target-layers svg, .target-map .target-aws svg { color: var(--color-accent); }
+.target-domains span { display: block; color: var(--color-muted); font-size: .88rem; margin-top: 4px; }
+.target-map .target-aws { border-style: dashed; border-color: #8f663d; }
+.target-map ul { position: relative; }
+.target-map ul::before { content: "↓"; position: absolute; inset: -21px 0 auto; text-align: center; color: var(--color-cool); font-size: .83rem; }
+
+.development-progress { margin-bottom: clamp(36px, 6vw, 72px); }
+.progress-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.progress-grid li { padding: 16px; border: 1px solid var(--color-line); border-top: 2px solid #3f6389; border-radius: 8px; background: var(--color-surface); }
+.progress-grid li[data-development-stage="developing"] { border-top-color: #a67544; }
+.progress-grid li[data-development-stage="planned"] { border-top-style: dashed; border-top-color: #856346; }
+.progress-grid h3 { margin: 6px 0; font-size: 1rem; }
+.progress-grid p, .progress-method p { font-size: .91rem; }
+.progress-stage { color: #b5d6ff; font-size: .8rem; font-weight: 680; }
+.progress-stage:is([data-stage="developing"], [data-stage="planned"]) { color: #ffd099; }
+.progress-stage:is([data-stage="scope"], [data-stage="console"]) { color: #e2d1ff; }
+.progress-method { margin-top: 12px; padding: 10px 14px; border: 1px solid var(--color-line); border-radius: 7px; }
+.progress-method summary { display: flex; align-items: center; justify-content: space-between; color: var(--color-cool); font-weight: 650; }
+.progress-method p { margin-top: 8px; }
+.roadmap-related { display: block; margin-top: 7px; }
+.service-evidence { padding: 0 15px 14px; font-size: .9rem; }
+[data-catalog] > .status-legend { margin: 20px 0 0; }
+.service-scope-list summary { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.service-scope-list summary > svg:last-child { grid-column: -2; }
+@media (min-width: 821px) {
+  .progress-grid li:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 820px) {
+  .progress-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .target-layers, .target-domains, .target-destinations { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 580px) {
+  .progress-grid { grid-template-columns: minmax(0, 1fr); }
+  .service-scope-list summary { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .service-scope-list summary .status { grid-column: 2; justify-self: start; }
+  .service-scope-list summary > svg:last-child { grid-column: 3; grid-row: 1 / span 2; }
+  .roadmap summary .progress-stage { grid-column: 2; grid-row: 2; }
+}

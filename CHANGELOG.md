@@ -2,6 +2,14 @@
 
 Versions below describe the **portfolio website** only. They are independent of CloudLab application development phases.
 
+## 1.4.0 — 2026-12-04
+
+- Reframed the Japanese and English hero, overview, engineering cases and developer profile around project motivation, design choices and ownership.
+- Added the planned target-system diagram beside the existing architecture and turned the single service catalog into an AWS implementation-scope guide. Added AMI, EC2 Key Pairs, ENI and Virtual Private Gateway as distinct entries.
+- Linked AWS concepts and local mechanisms back to the primary service entry. Preserved implementation evidence and technical boundaries while omitting repetitive public verification labels.
+- Added a milestone-based development dashboard and eight roadmap milestones. No task-count or percentage claims are made.
+- Preserved all seven approved console captures, their primary placements, base path and screenshot viewer. Extended the browser regression checks for the new sections and evidence boundaries.
+
 Release history before 1.2.0 is reconstructed from the project documentation and the recorded review captures; the folder had no version-control history until the 1.2.0 baseline.
 
 ## 1.3.0 — 2026-12-01

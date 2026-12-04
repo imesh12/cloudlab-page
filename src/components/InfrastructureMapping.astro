@@ -1,29 +1,28 @@
 ---
 import { infrastructure as t, mappingColumns, mappings, mappingDomain, type EngineDomain } from '../content/infrastructure';
 import { technologyStatuses } from '../content/status';
+import { serviceAnchor } from '../content/services';
 import type { Locale } from '../i18n';
 import BrandMark from './BrandMark.astro';
 
 interface Props { locale: Locale; domain: EngineDomain; }
 const { locale, domain } = Astro.props;
-const rows = mappings.filter(row => mappingDomain[row[0].en] === domain);
-const counts = Object.entries(rows.reduce<Record<string, number>>((acc, row) => ({ ...acc, [row[4]]: (acc[row[4]] ?? 0) + 1 }), {}));
+const rows = mappings.filter(row => mappingDomain[row.concept.en] === domain);
 ---
 {rows.length > 0 && <details class="comparison infrastructure-mapping domain-mapping" data-domain={domain}>
-  <summary><strong>{t.mapping[locale]}</strong><span class="status-counts">{counts.map(([key, n]) => <span class="status" data-tech-status={key}>{technologyStatuses[key as keyof typeof technologyStatuses][locale]} · {n}</span>)}</span></summary>
+  <summary><strong>{t.mapping[locale]}</strong></summary>
   <div class="table-wrap">
     <table>
       <caption class="sr-only">{t.mapping[locale]}</caption>
       <thead><tr>{mappingColumns.map(column => <th scope="col">{column[locale]}</th>)}</tr></thead>
       <tbody>
-        {rows.map(([service, approach, technology, purpose, status, marks]) => <tr data-aws-concept={service.en}>
-          <th scope="row">{service[locale]}</th>
-          {[approach, technology, purpose].map((cell, index) => <td>
-            <span class="cell-label" aria-hidden="true">{mappingColumns[index + 1][locale]}</span>
-            {index === 1 && marks && <span class="mapping-marks">{marks.map(name => <BrandMark name={name} size={18} />)}</span>}
-            {cell[locale]}
-          </td>)}
-          <td><span class="status" data-tech-status={status}>{technologyStatuses[status][locale]}</span></td>
+        {rows.map(({ concept, mechanism, status, resource, marks }) => <tr data-aws-concept={concept.en} data-tech-status={status}>
+          <th scope="row">{resource ? <a class="inline-link" href={`#${serviceAnchor(resource)}`}>{concept[locale]}</a> : concept[locale]}</th>
+          <td><span class="cell-label" aria-hidden="true">{mappingColumns[1][locale]}</span>
+            {marks && <span class="mapping-marks">{marks.map(name => <BrandMark name={name} size={18} />)}</span>}
+            {mechanism[locale]}
+          </td>
+          <td>{status === 'pending-verification' ? '—' : <span class="status" data-tech-status={status}>{technologyStatuses[status][locale]}</span>}</td>
         </tr>)}
       </tbody>
     </table>

@@ -4,11 +4,13 @@ import { ui } from '../content/project';
 import type { Locale } from '../i18n';
 import Diagram from './Diagram.astro';
 import Icon from './Icon.astro';
+import TargetArchitecture from './TargetArchitecture.astro';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const ja = locale === 'ja';
 ---
 <div class="architecture-stack">
+  <TargetArchitecture locale={locale} />
   <article class="architecture-card" id="system">
     <header><h3>{t.system[locale]}</h3><p>{t.systemIntro[locale]}</p></header>
     <div class="architecture-grid">
@@ -24,11 +26,11 @@ const ja = locale === 'ja';
   <article class="architecture-card" id="network">
     <header><h3>{t.network[locale]}</h3><p>{t.networkBody[locale]}</p></header>
     <div class="architecture-grid">
-      <figure class="blueprint"><Diagram kind="network" locale={locale} /><Diagram kind="network" locale={locale} compact /><ul class="diagram-legend"><li><span></span>{ja ? '構成上の関連' : 'Configured relationship'}</li><li><span class="dashed"></span>{ja ? 'メタデータから評価した外向き経路（転送は未確認）' : 'Outbound path evaluated from metadata (forwarding unverified)'}</li></ul><figcaption>{t.examples[locale]} · {ui.conceptual[locale]}</figcaption></figure>
+      <figure class="blueprint"><Diagram kind="network" locale={locale} /><Diagram kind="network" locale={locale} compact /><ul class="diagram-legend"><li><span></span>{ja ? '構成上の関連' : 'Configured relationship'}</li><li><span class="dashed"></span>{ja ? '構成データから評価した外向き経路' : 'Outbound path evaluated from configuration'}</li></ul><figcaption>{t.examples[locale]} · {ui.conceptual[locale]}</figcaption></figure>
       <div class="flow-panel">
         <h4>{ja ? '接続性を評価する手順' : 'Connectivity evaluation workflow'}</h4>
         <ol class="flow-list">{networkFlow.map(step => <li>{step[locale]}</li>)}</ol>
-        <p class="domain-link">{ja ? '実行時のLinuxネットワーク構成（未確認の経路を含む）は' : 'The Linux runtime design, including unverified paths, is in '}<a class="inline-link" href="#linux-networking">{ja ? '基盤技術' : 'Infrastructure Engine'}</a>{ja ? 'にあります。' : '.'}</p>
+        <p class="domain-link"><a class="inline-link" href="#linux-networking">{ja ? 'Linuxネットワークの実行方式を見る' : 'Explore the Linux networking design'}</a></p>
         <ul class="technical-references">
           <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html">{ja ? 'AWSドキュメント「NAT Gateway」' : 'AWS docs on NAT gateways'}</a></li>
           <li><a href="https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html">{ja ? 'AWSドキュメント「Reachability Analyzer」' : 'AWS docs on Reachability Analyzer'}</a></li>

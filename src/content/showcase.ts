@@ -10,7 +10,7 @@ export interface Screenshot {
 }
 
 const slots = [
-  ['console-services', 'Services catalog', 'サービスカタログ', 'The full CloudLab service catalog, opened from the console header.', 'コンソールヘッダーから開くCloudLabのサービスカタログ全体。'],
+  ['console-services', 'Services catalog', 'サービスカタログ', 'The console service menu groups entry points for infrastructure workflows in one place.', 'コンソールのサービスメニューから、複数のインフラ機能の管理画面へ移動できます。'],
   ['console-home', 'Management console', '管理コンソール', 'Service entry points and infrastructure overview.', 'サービスへの入口とインフラ構成の概要。'],
   ['ec2-dashboard', 'EC2 dashboard', 'EC2ダッシュボード', 'Compute resource summary and common actions.', 'コンピュートリソースの概要と主要操作。'],
   ['ec2-instances', 'EC2 instances', 'EC2インスタンス', 'Instance inventory and state columns.', 'インスタンス一覧と状態列。'],

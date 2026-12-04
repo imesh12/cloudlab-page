@@ -2,7 +2,7 @@
 
 This portfolio uses the supplied development history. Verifying current behavior will require separately authorized access to the application source and an isolated runtime environment.
 
-## Positioning (portfolio V1.3.0)
+## Positioning (portfolio V1.4.0)
 
 - **Long-term objective:** AWS compatibility.
 - **Current implementation:** selected AWS-inspired resource models and operational workflows. Use "AWS-inspired" for what exists today; use "AWS compatibility" only for the objective.
@@ -38,9 +38,15 @@ v1.3.0 embeds 7 real CloudLab console screenshots (see `documentation/SCREENSHOT
 
 No row in the resource-statuses table below changed as a result of adding these screenshots.
 
-## Status model
+## V1.4.0 presentation and progress
 
-All status labels, definitions and per-resource statuses live in one file: `src/content/status.ts`. The Services view, the Infrastructure Engine tables, the legend, the comparison table and the roadmap read from it. Do not hard-code a status elsewhere. The build fails if a service has no entry, and `.playwright/v12-review.mjs` checks that the catalog's runtime chip equals the Engine table status and that no resource is promoted beyond the allowed set.
+Public pages describe the project through its design and observed milestones. The underlying V1.3.0 model/runtime keys are preserved. AMI and Key Pairs have approved console workflow evidence, with their model and runtime engineering stages left unassigned. ENI and Virtual Private Gateway are tracked as development scope. The target-system diagram is entirely a planned end state.
+
+The dashboard selects a stage for each domain from the development history, prior roadmap or approved console evidence. An existing security and reliability roadmap stage supports the security workstream's “In development” label. The images workstream is labeled “Console workflow”, not boot support. There is no approved complete task inventory, so total, completed, in-progress and planned task counts are unavailable. Do not treat the number of dashboard domains or roadmap milestones as a task denominator. The portfolio version is independent of platform progress.
+
+## Internal status model
+
+Per-resource evidence keys live in `src/content/status.ts`. The catalog and Infrastructure Engine preserve these keys for consistency checks. Public badges describe an established scope and omit unknown runtime stages. The labels below document the baseline terminology; the site uses development-oriented equivalents. The build fails if a service has no evidence entry, and `.playwright/v12-review.mjs` checks the key consistency and guards against unsupported promotion.
 
 ### Two axes
 

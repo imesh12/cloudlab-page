@@ -58,6 +58,23 @@ for (const button of buttons) {
   });
 }
 
+function revealService(hash: string) {
+  if (!hash.startsWith('#service-')) return;
+  const target = document.getElementById(hash.slice(1));
+  if (!(target instanceof HTMLDetailsElement) || !catalog?.contains(target)) return;
+  if (target.hidden) buttons.find(button => button.dataset.filter === 'all')?.click();
+  const group = target.closest('details[data-service-group]');
+  if (group instanceof HTMLDetailsElement) group.open = true;
+  target.open = true;
+}
+document.addEventListener('click', event => {
+  if (!(event.target instanceof Element) || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest<HTMLAnchorElement>('a[href^="#service-"]');
+  if (link) revealService(link.hash);
+});
+window.addEventListener('hashchange', () => revealService(location.hash));
+revealService(location.hash);
+
 const dialog = document.querySelector<HTMLDialogElement>('#screenshot-viewer');
 const image = dialog?.querySelector('img');
 const title = dialog?.querySelector('h3');

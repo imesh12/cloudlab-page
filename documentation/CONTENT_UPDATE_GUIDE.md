@@ -7,6 +7,7 @@ Keep Japanese and English aligned. Each paired value in `src/content/` uses `bi(
 | Project identity, navigation, metadata, overview, objectives, evidence note | `src/content/project.ts` |
 | Category filters, service entries and the comparison table | `src/content/services.ts` |
 | **Status labels, definitions and every resource's model/runtime status** | `src/content/status.ts` (single source of truth) |
+| Milestone dashboard, evidence limitations and roadmap | `src/content/development.ts` |
 | Architecture labels and explanations | `src/content/architecture.ts` |
 | SVG coordinates, connectors and diagram labels | `src/components/Diagram.astro` |
 | Infrastructure Engine domains, responsibilities and AWS-concept mappings | `src/content/infrastructure.ts` |
@@ -16,7 +17,7 @@ Keep Japanese and English aligned. Each paired value in `src/content/` uses `bi(
 | Case studies, QA, technologies, profile and roadmap | `src/content/engineering.ts` |
 | Screenshot titles, descriptions and availability | `src/content/showcase.ts` |
 
-For each service, retain the AWS role, CloudLab objective, implementation approach, limitations, related resources and status. Use `futureServices` for planned entries. Set the service's `model` and `runtime` status in `src/content/status.ts`, never inline; the build fails if a service has no entry. Review the corresponding capability and comparison entries whenever supporting evidence changes. See [Feature verification](FEATURE_VERIFICATION.md) for the evidence required for each kind of claim.
+For each service, retain the AWS role, CloudLab capability, engineering approach, technology or mechanism, and material boundary. Keep the primary explanation in the scope catalog. The quick reference and Infrastructure Engine links should lead back to it. Use `futureServices` for planned entries. Keep model and runtime evidence keys in `src/content/status.ts`. An unknown stage can appear as scope without a badge. A console-evidence link establishes a UI workflow only. See [Feature verification](FEATURE_VERIFICATION.md).
 
 Update engine tags and their detail text together. Pending technologies belong in `candidates`, which produces dashed labels. Add both language labels for each mapping and preserve separate wording for configured reachability and actual forwarding. New diagram variants should include accessible descriptions and a layout that retains legible labels at mobile widths.
 
@@ -25,6 +26,8 @@ Add a guest catalog entry with its family, paired workload and image description
 Add reviewed logo files under `public/branding/technology/` and register them in `src/content/brand-marks.ts`. Use a generic Lucide icon when a suitable permitted asset is unavailable. Record provenance, usage requirements and artwork changes in the [public asset credits](../public/branding/technology/ATTRIBUTION.txt). The footer links to the same copy. Guest media licensing remains a separate check.
 
 Change the roadmap when implementation evidence or project direction changes. Milestones represent capabilities and carry status independently. Keep deployment to AWS labeled as a long-term objective until there is evidence of a supported workflow.
+
+Update a progress card when its evidence establishes a new milestone. The current data has no complete work breakdown. A future quantitative dashboard needs an approved task inventory, completion criteria, deduplicated total, completed, active and planned counts, a snapshot date and a source reference. Do not derive percentages from service, screenshot or roadmap counts.
 
 Set approved name, title, contact links and portfolio repository URL in the `project` object in `src/content/project.ts`. Fields with empty values are hidden where appropriate. Keep the public version free of private contact details and internal source links.
 

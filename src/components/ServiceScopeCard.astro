@@ -1,0 +1,34 @@
+---
+import type { Locale } from '../i18n';
+import { serviceTitle, serviceAnchor, categories, serviceMechanisms, type Service, type Category } from '../content/services';
+import { resourceStatus, statuses } from '../content/status';
+import { domainAnchor, domainTitles, serviceDomain } from '../content/infrastructure';
+import Icon from './Icon.astro';
+interface Props { service: Service; locale: Locale; future?: boolean; }
+const { service, locale, future = false } = Astro.props;
+const ja = locale === 'ja';
+const { name, category, evidence } = service;
+const entry = resourceStatus[name];
+const domain = serviceDomain[name];
+const icons = { compute: 'cpu', networking: 'network', storage: 'disk', security: 'shield', monitoring: 'monitor', orchestration: 'layers', management: 'boxes' } as const satisfies Record<Category, string>;
+---
+<details data-service={category} data-resource={name} data-future={future || undefined}
+  id={serviceAnchor(name)} data-model-status={future ? undefined : entry.model} data-runtime-status={future ? undefined : entry.runtime}>
+  <summary>
+    <span class="icon-box"><Icon name={icons[category]} size={18} /></span>
+    <span class="service-name"><strong>{serviceTitle(name)[locale]}</strong><small>{categories[category][locale]}</small></span>
+    {!future && (entry.model !== 'pending' || evidence) && <span class={`status status-${entry.model === 'pending' ? 'reference' : entry.model}`}>
+      {entry.model === 'pending' ? (ja ? '管理画面・操作フロー' : 'Console workflow') : statuses[entry.model][locale]}
+    </span>}
+    <Icon name="chevron" size={17} />
+  </summary>
+  <dl class="detail-grid">
+    <div><dt>{ja ? 'AWSでの役割' : 'AWS role'}</dt><dd>{service.aws[locale]}</dd></div>
+    <div><dt>{ja ? 'CloudLabでの用途' : 'CloudLab capability and purpose'}</dt><dd>{service.goal[locale]}</dd></div>
+    <div><dt>{ja ? '実装アプローチ' : 'Engineering approach'}</dt><dd>{service.approach[locale]}</dd></div>
+    <div><dt>{ja ? '基盤技術・仕組み' : 'Technology and mechanism'}</dt><dd>{serviceMechanisms[name][locale]}{domain && <> · <a class="inline-link" href={`#${domainAnchor[domain]}`}>{domainTitles[domain][locale]}</a></>}</dd></div>
+    <div><dt>{ja ? '開発範囲' : 'Implementation boundary'}</dt><dd>{service.limit[locale]}</dd></div>
+    <div><dt>{ja ? '関連リソース' : 'Related resources'}</dt><dd>{service.related}</dd></div>
+  </dl>
+  {evidence && <p class="service-evidence"><a class="inline-link" href={`#${evidence}`}>{ja ? '実際のコンソール画面を見る' : 'View the actual console workflow'}</a></p>}
+</details>

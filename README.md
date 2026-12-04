@@ -1,19 +1,19 @@
 # CloudLab — Local Cloud Infrastructure Platform (engineering portfolio)
 
-Portfolio version **1.3.0** · see the [changelog](CHANGELOG.md). This version describes the portfolio website only and is separate from CloudLab application development phases.
+Portfolio version **1.4.0** · see the [changelog](CHANGELOG.md). This version describes the portfolio website only and is separate from CloudLab application development phases.
 
 CloudLab is an independent infrastructure engineering project working toward AWS compatibility through local virtualization, networking, security and infrastructure management. It implements selected AWS-inspired resource models and operational workflows, with the long-term objective of deploying locally designed infrastructure into real AWS environments.
 
 | Aspect | Status in this portfolio |
 | --- | --- |
 | Long-term objective | AWS compatibility |
-| Current implementation | Selected AWS-inspired resource models and operational workflows, with per-feature verification status |
+| Current implementation | Selected AWS-inspired resource models and operational workflows, with implementation boundaries described where they matter |
 | Future objective | Infrastructure portability and deployment through AWS CloudFormation |
 | Full AWS API compatibility | Not established |
 
 CloudLab は、AWSとの互換性を目指し、仮想化、ネットワーク、セキュリティ、インフラ管理機能をローカル環境で実現する個人開発プロジェクトです。現在はAWSを参考にした一部のリソースモデルと運用フローを実装しており、AWS APIとの完全な互換性は確認されていません。
 
-This static, bilingual portfolio presents its resource models, QEMU-based compute, virtual networking, security design and development roadmap for infrastructure engineering interviews. The content is based on supplied development records. It runs independently of the CloudLab application.
+This static, bilingual portfolio presents the target architecture, AWS service implementation scope, QEMU and Linux design, seven approved console captures, and a milestone-based development dashboard for infrastructure engineering interviews. The content is based on supplied development records. It runs independently of the CloudLab application.
 
 ## Run locally
 

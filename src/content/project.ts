@@ -24,11 +24,11 @@ export const nav = navItems.filter(([id]) => id !== 'showcase' || hasApprovedScr
 export const ui = {
   title: bi('CloudLab — Local Cloud Infrastructure Platform', 'CloudLab — AWS互換を目指すローカルクラウド基盤'),
   projectTitle: bi('CloudLab — Local Cloud Infrastructure Platform', 'CloudLab — AWS互換を目指すローカルクラウド基盤'),
-  description: bi('An independent infrastructure engineering project working toward AWS compatibility through local virtualization, networking, security and infrastructure management. It implements selected AWS-inspired resource models and operational workflows; full AWS API compatibility is not established.', 'AWSとの互換性を目指し、仮想化、ネットワーク、セキュリティ、インフラ管理機能をローカル環境で実現する個人開発プロジェクトです。現在はAWSを参考にした一部のリソースモデルと運用フローを実装しており、AWS APIとの完全な互換性は確認されていません。'),
+  description: bi('CloudLab is an independent engineering project that brings AWS-inspired compute, networking, storage and security into a unified local infrastructure design.', 'CloudLabは、AWSのサービス構成を参考に、仮想サーバー、ネットワーク、ストレージ、セキュリティをローカルで統合管理するクラウド基盤の個人開発プロジェクトです。'),
   independent: bi('Independent project · Local cloud infrastructure', '個人開発 · ローカルクラウド基盤'),
-  headlineA: bi('Build locally.', 'ローカルから、'),
-  headlineB: bi('Think cloud.', 'クラウドへ。'),
-  hero: bi('An independent infrastructure engineering project working toward AWS compatibility through local virtualization, networking, security and infrastructure management.', 'AWSとの互換性を目指し、仮想化、ネットワーク、セキュリティ、インフラ管理機能をローカル環境で実現する個人開発プロジェクトです。'),
+  headlineA: bi('Build cloud infrastructure', 'AWSのインフラ機能を、'),
+  headlineB: bi('from the ground up.', 'ローカル環境から。'),
+  hero: bi('CloudLab is my independent engineering project to bring AWS-inspired compute, networking, storage and security together in a local cloud platform. I use QEMU and Linux networking concepts to build toward self-hosted infrastructure design, deployment and operations.', 'CloudLabは、AWSを参考に、仮想サーバー、ネットワーク、ストレージ、セキュリティを統合管理するクラウド基盤の個人開発プロジェクトです。QEMUとLinuxのネットワーク技術を軸に、ローカルでのインフラ設計・構築・運用を目指しています。'),
   explore: bi('Explore architecture', 'アーキテクチャを見る'),
   capabilities: bi('Explore AWS resources', 'AWSリソースを見る'),
   heroRole: bi('Designed and directed by one infrastructure engineer. Implementation is AI-assisted.', '設計と開発の方針は開発者1名が担い、実装にはAIを活用しています。'),
@@ -44,14 +44,14 @@ export const ui = {
   conceptual: bi('Conceptual architecture · based on recorded development', '開発記録に基づく概念アーキテクチャ'),
   close: bi('Close', '閉じる'),
   repository: bi('Portfolio repository', 'ポートフォリオリポジトリ'),
-  evidence: bi('Additional console screenshots and implementation demonstrations will be added following verification in the local CloudLab environment.', 'CloudLabの実環境での確認後、管理コンソールの画面や動作検証の結果を追加予定です。'),
+  evidence: bi('This portfolio documents the console workflows and infrastructure design. Approved screen captures can be added to the relevant sections.', 'コンソールの操作フローとインフラ設計を紹介しています。公開許諾済みの画面は、関連セクションに掲載します。'),
   evidenceTitle: bi('Console screenshots', '管理コンソールの画面'),
 };
 
 export const overview = {
-  intro: bi('CloudLab implements selected AWS-inspired resource models and operational workflows, with the long-term objective of deploying locally designed infrastructure into real AWS environments. Full AWS API compatibility is not established.', 'AWSのリソース構成や運用方法を参考に機能を実装し、将来的にはローカルで設計したインフラを実際のAWS環境へ展開することを目指しています。AWS APIとの完全な互換性は確認されていません。'),
-  body: bi('The engineering spans a web management console, infrastructure APIs, resource lifecycle and state, and the mechanisms below them: virtualization, virtual networking, routing and access control. The runtime behavior of each resource still needs verification against the current platform.', 'Web管理コンソール、インフラ管理API、リソースのライフサイクルと状態管理に加え、その土台となる仮想化、仮想ネットワーク、ルーティング、アクセス制御を設計対象としています。各リソースの実行時の動作は、現行環境での確認が必要です。'),
-  role: bi('Requirements, architecture, technology selection and review are directed by the developer. Implementation is AI-assisted (see Engineering).', '要件定義、アーキテクチャ設計、技術選定、レビューは開発者が担い、実装にはAIを活用しています（詳細は「技術課題と設計判断」）。'),
+  intro: bi('I started CloudLab to understand what happens beneath an AWS console operation. A local environment gives me a place to follow a resource from configuration through lifecycle changes and see how it connects to compute, networking and access control.', 'AWSのコンソール操作の裏で、インフラがどのように構成・制御されるのかを理解したいと考え、CloudLabの開発を始めました。ローカル環境で、設定からライフサイクル操作までを追い、コンピュート、ネットワーク、アクセス制御のつながりを設計します。'),
+  body: bi('The console is the entry point to the engineering work. Management APIs, resource models and lifecycle rules connect it to QEMU virtualization and the Linux networking design. That shared model makes it possible to reason about dependencies before automating changes.', 'コンソールを入り口に、管理API、リソースモデル、ライフサイクルの制御を、QEMUによる仮想化やLinuxのネットワーク設計につなげます。共通のリソースモデルで依存関係を把握し、安全に構成を変更・自動化するための土台を作ります。'),
+  role: bi('The long-term goal is to validate local designs and export a supported subset to AWS through CloudFormation. Today the project covers selected AWS-inspired models and workflows.', '長期目標は、ローカルで設計した構成を検証し、対応範囲をCloudFormationでAWSへ展開することです。現在は、AWSを参考にした一部のリソースモデルと運用フローを対象としています。'),
 };
 
 export const objectives = [

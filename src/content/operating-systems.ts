@@ -119,10 +119,10 @@ export const guestTargets: GuestTarget[] = [
 ];
 
 export const guestCopy = {
-  title: bi('Guest operating systems', '想定ゲストOS'),
-  note: bi('Target guest operating systems, grouped by family.', '想定しているゲストOSを系統別に示します。'),
-  shared: bi('For every entry, image availability and boot compatibility are pending verification.', 'すべての項目で、イメージの入手可否と起動互換性は確認待ちです。'),
-  licensing: bi('Windows and commercial distributions require applicable virtualization, media-use and redistribution rights. Verify licensing, subscriptions or entitlements with the provider before acquiring, publishing or using images.', 'Windowsや商用ディストリビューションでは、仮想化、メディア利用、再配布に関する権利の確認が必要です。イメージの取得・公開・利用前に、ライセンスやサブスクリプション、利用資格を提供元に確認してください。'),
+  title: bi('Target guest OS and machine image scope', '対象ゲストOSとマシンイメージ'),
+  note: bi('Machine images provide a boot source or installer for a virtual machine.', 'マシンイメージは、仮想マシンの起動元やインストールメディアになります。'),
+  shared: bi('These families define the target scope. Catalog entries do not establish image availability or successful boot for every guest.', '一覧は開発の対象範囲です。カタログへの掲載は、すべてのイメージの入手やゲストの起動を保証するものではありません。'),
+  licensing: bi('Windows and commercial distributions require applicable virtualization, media-use and redistribution rights. Verify licensing, subscriptions or entitlements with the provider before acquiring, publishing or using images.', 'Windowsや商用ディストリビューションの仮想化、メディア利用、再配布には、それぞれの利用条件が適用されます。イメージの取得・公開・利用前に、ライセンスやサブスクリプション、利用資格を提供元に確認してください。'),
   image: bi('Image concept', '利用を想定するイメージ'),
   versions: bi('Verified versions', '確認済みバージョン'),
 };

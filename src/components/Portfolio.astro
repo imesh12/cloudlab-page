@@ -1,9 +1,9 @@
 ---
 import type { Locale } from '../i18n';
 import { ui, nav, project, overview, objectives, visionFlow } from '../content/project';
-import { statuses } from '../content/status';
 import { hasApprovedScreenshots } from '../content/showcase';
-import { cases, quality, roadmap, profile } from '../content/engineering';
+import { cases, quality, profile } from '../content/engineering';
+import { developmentStages, roadmap } from '../content/development';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from './Header.astro';
 import Hero from './Hero.astro';
@@ -15,6 +15,7 @@ import Architecture from './Architecture.astro';
 import Showcase from './Showcase.astro';
 import ScreenshotViewer from './ScreenshotViewer.astro';
 import InfrastructureEngine from './InfrastructureEngine.astro';
+import DevelopmentProgress from './DevelopmentProgress.astro';
 import { urlFor } from '../i18n';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
@@ -49,18 +50,19 @@ const scope = [
         <ol class="vision-flow">{visionFlow.map((step, index) => <li class:list={[index >= 4 && 'future-step']}>
           <strong>{step[locale]}</strong>{index >= 4 && <small>{ja ? '長期目標' : 'Long-term objective'}</small>}
         </li>)}</ol>
+        <p class="domain-link"><a class="inline-link" href="#target-architecture">{ja ? '完成時の目標アーキテクチャを見る' : 'Explore the target system architecture'}</a></p>
       </section>
     </section>
 
     <section class="section section-band" id="services" aria-labelledby="services-heading">
       <div class="shell">
-        <SectionHeading id="services-heading" label={sectionLabel.services} title={ja ? 'AWSリソースとCloudLab' : 'AWS resources and CloudLab'} description={ja ? 'AWSのリソースごとに、CloudLabで実装した範囲と、確認が必要な範囲を示します。' : 'Each AWS resource, what CloudLab has built, and what still needs verification.'} />
+        <SectionHeading id="services-heading" label={sectionLabel.services} title={ja ? 'AWSサービス・開発対象機能' : 'AWS Service Implementation Scope'} description={ja ? 'AWSのサービスごとに、CloudLabで実現する機能と、その設計や基盤技術を紹介します。' : 'Explore what each AWS concept becomes in CloudLab, how it is engineered and which technologies support it.'} />
         <Catalog locale={locale} />
       </div>
     </section>
 
     <section class="section shell" id="architecture" aria-labelledby="architecture-heading">
-      <SectionHeading id="architecture-heading" label={sectionLabel.architecture} title={ja ? 'インフラの設計' : 'Infrastructure architecture'} description={ja ? '管理コンソールから、ローカルホスト上で動く仮想化・ネットワーク基盤まで。' : 'Trace a management operation from the console to the local compute and network runtimes.'} />
+      <SectionHeading id="architecture-heading" label={sectionLabel.architecture} title={ja ? 'インフラの設計' : 'Infrastructure architecture'} description={ja ? '完成時に目指すシステムと、現在の管理・制御・実行の設計を示します。' : 'See the target system and the current design for management, control and local execution.'} />
       <Architecture locale={locale} />
     </section>
 
@@ -86,7 +88,7 @@ const scope = [
             <div><dt>{ja ? '設計上の考慮点' : 'Considerations'}</dt><dd>{study.considerations[locale]}</dd></div>
             <div><dt>{ja ? '実装アプローチ' : 'Implementation approach'}</dt><dd>{study.approach[locale]}</dd></div>
             <div><dt>{ja ? '技術的な価値' : 'Technical value'}</dt><dd>{study.value[locale]}</dd></div>
-            <div><dt>{ja ? '検証状況' : 'Verification status'}</dt><dd>{study.verification[locale]}</dd></div>
+            <div><dt>{ja ? '開発の到達点と次の取り組み' : 'Development outcome and next step'}</dt><dd>{study.outcome[locale]}</dd></div>
           </dl>
         </details>)}
       </div>
@@ -97,13 +99,14 @@ const scope = [
     </section>
 
     <section class="section section-band" id="roadmap" aria-labelledby="roadmap-heading">
+      <DevelopmentProgress locale={locale} />
       <div class="shell roadmap-layout">
-        <SectionHeading id="roadmap-heading" title={ja ? '開発ロードマップ' : 'Development roadmap'} description={ja ? '開発記録のある領域から、ローカルで設計した構成をAWSへ展開する長期目標まで。' : 'Capability milestones from recorded foundation work to the long-term goal of deploying locally designed infrastructure to AWS.'} />
+        <SectionHeading id="roadmap-heading" title={ja ? '開発ロードマップ' : 'Development roadmap'} description={ja ? '基盤機能から、ローカルで設計した構成をAWSへ展開する長期目標まで。' : 'From the platform foundation to the long-term goal of deploying locally designed infrastructure to AWS.'} />
         <ol class="roadmap disclosure-list">
-          {roadmap.map((item, index) => <li>
+          {roadmap.map((item, index) => <li id={`milestone-${item.id}`}>
             <details open={index === 0}>
-              <summary><span class="milestone">{String(index + 1).padStart(2, '0')}</span><strong>{item.title[locale]}</strong><span class={`status status-${item.status}`}>{statuses[item.status][locale]}</span><Icon name="chevron" size={16} /></summary>
-              <p>{item.items[locale]}</p>
+              <summary><span class="milestone">{String(index + 1).padStart(2, '0')}</span><strong>{item.title[locale]}</strong><span class="progress-stage" data-stage={item.stage}>{developmentStages[item.stage][locale]}</span><Icon name="chevron" size={16} /></summary>
+              <p>{item.objective[locale]}<span class="roadmap-related">{item.related} · <a class="inline-link" href={`#${item.anchor}`}>{ja ? '関連設計' : 'Related design'}</a></span></p>
             </details>
           </li>)}
         </ol>
@@ -112,7 +115,7 @@ const scope = [
 
     <section class="section shell" id="developer" aria-labelledby="developer-heading">
       <div class="profile">
-        <div><span class="icon-box"><Icon name="terminal" size={22} /></span><h2 id="developer-heading">{ja ? '開発者プロフィール' : 'Developer profile'}</h2><p>{[project.developerName, project.developerTitle[locale]].filter(Boolean).join(' · ')}</p></div>
+        <div><span class="icon-box"><Icon name="terminal" size={22} /></span><h2 id="developer-heading">{ja ? '開発者と担当範囲' : 'Engineering ownership'}</h2><p>{[project.developerName, project.developerTitle[locale]].filter(Boolean).join(' · ')}</p></div>
         <dl>
           <div><dt>{ja ? '技術領域' : 'Technical interests'}</dt><dd>{profile.interests[locale]}</dd></div>
           <div><dt>{ja ? '担当範囲' : 'Project responsibilities'}</dt><dd>{profile.responsibilities[locale]}</dd></div>
