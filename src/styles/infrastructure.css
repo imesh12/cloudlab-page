@@ -202,3 +202,5 @@
   .engine-blueprint { padding: 5px; }
   .architecture-card .engine-detail > header { margin-bottom: 12px; }
 }
+.status[data-tech-status="selected"] { background: #1b2f3d; color: #b6e4f5; border-color: #3f6f87; }
+.status[data-tech-status="proposed"] { background: #26242f; color: #d9cfe9; border-color: #665c80; border-style: dashed; }

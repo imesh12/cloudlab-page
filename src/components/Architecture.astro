@@ -1,28 +1,18 @@
 ---
-import { architecture as t, layers, networkFlow } from '../content/architecture';
+import { architecture as t, networkFlow } from '../content/architecture';
 import { ui } from '../content/project';
 import type { Locale } from '../i18n';
 import Diagram from './Diagram.astro';
 import Icon from './Icon.astro';
 import TargetArchitecture from './TargetArchitecture.astro';
+import CoreArchitecture from './CoreArchitecture.astro';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const ja = locale === 'ja';
 ---
 <div class="architecture-stack">
+  <CoreArchitecture locale={locale} />
   <TargetArchitecture locale={locale} />
-  <article class="architecture-card" id="system">
-    <header><h3>{t.system[locale]}</h3><p>{t.systemIntro[locale]}</p></header>
-    <div class="architecture-grid">
-      <figure class="blueprint"><Diagram kind="system" locale={locale} /><Diagram kind="system" locale={locale} compact /><figcaption>{ui.conceptual[locale]}</figcaption></figure>
-      <div class="disclosure-list layers">
-        {layers.map(([icon, title, label, description], index) => <details open={index === 0}>
-          <summary><Icon name={icon} size={18} /><span><strong>{title[locale]}</strong><small>{label[locale]}</small></span><Icon name="chevron" size={16} /></summary>
-          <p>{description[locale]}</p>
-        </details>)}
-      </div>
-    </div>
-  </article>
   <article class="architecture-card" id="network">
     <header><h3>{t.network[locale]}</h3><p>{t.networkBody[locale]}</p></header>
     <div class="architecture-grid">

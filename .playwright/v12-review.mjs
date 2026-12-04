@@ -49,9 +49,11 @@ const axePath = require.resolve('axe-core/axe.min.js');
 const checks = [];
 // Catalog resource -> AWS concept row in the Infrastructure Engine tables. Runtime status must agree.
 const runtimePairs = [
-  ['EC2-style compute', 'Amazon EC2'], ['VPC', 'Amazon VPC'], ['Subnets', 'Subnet'], ['Route tables', 'Route table'],
-  ['Internet Gateway', 'Internet Gateway'], ['NAT Gateway', 'NAT Gateway'], ['Security Groups', 'Security Group'],
+  ['EC2-style compute', 'Amazon EC2'], ['Docker sandbox', 'Docker sandbox'], ['AMI', 'Amazon Machine Image'], ['VPC', 'Amazon VPC'], ['Subnets', 'Subnet'], ['Route tables', 'Route table'],
+  ['Elastic Network Interfaces', 'Elastic network interface (ENI)'], ['Internet Gateway', 'Internet Gateway'], ['NAT Gateway', 'NAT Gateway'], ['Elastic IP', 'Elastic IP'],
+  ['DNS / Route 53', 'DNS and Route 53'], ['Security Groups', 'Security Group'], ['Network ACLs', 'Network ACL'],
   ['VPN / Virtual Private Gateway', 'VPN'], ['Public access / SSH', 'SSH access'], ['Storage / volumes', 'Amazon EBS'],
+  ['S3 / SQS / SNS', 'Amazon S3, SQS and SNS'], ['IAM', 'AWS IAM'], ['AWS CloudFormation', 'AWS CloudFormation'],
 ];
 
 async function headerOffset(p) { return p.evaluate(() => document.querySelector('.header').getBoundingClientRect().height); }
@@ -103,17 +105,21 @@ try {
           legendDefinitions: document.querySelectorAll('.status-definitions > div').length,
           logos: [...new Set([...document.querySelectorAll('img.brand-mark')].map(img => img.dataset.brand))].sort(),
           diagrams: document.querySelectorAll('.diagram').length,
+          corePaths: document.querySelectorAll('#system [data-core-path]').length,
+          coreChips: [...document.querySelectorAll('#system .core-chips li')].map(n => n.textContent.trim()).filter(t => ['QEMU/KVM', 'Python network broker', 'nftables', 'conntrack', 'Docker Engine', 'LocalStack'].includes(t)),
+          releases: [...document.querySelectorAll('.release-roadmap > li')].map(n => n.dataset.release),
+          milestoneSegments: [document.querySelectorAll('.milestone-segments span').length, ...['reported', 'active', 'upcoming'].map(k => document.querySelectorAll('.milestone-segments [data-segment="' + k + '"]').length)],
           oldSections: ['capabilities', 'technology', 'technical-overview', 'aws-technology-mapping'].filter(id => document.getElementById(id)),
         };
       });
       assert.deepEqual(model.guestFamilies, [['linux', 8], ['windows', 2], ['custom', 3]]);
       assert.equal(model.guestStatuses.length, 13);
       assert.ok(model.guestStatuses.every(status => status === 'pending-verification'), 'no guest OS may be promoted without evidence');
-      assert.equal(model.services.filter(s => !s.future).length, 16);
-      assert.equal(model.services.filter(s => s.future).length, 10);
+      assert.equal(model.services.filter(s => !s.future).length, 28);
+      assert.equal(model.services.filter(s => s.future).length, 11);
       assert.ok(model.services.filter(s => s.future).every(s => s.model === null && s.runtime === null), 'future services carry no model/runtime chips');
-      assert.equal(model.mappingCount, 16);
-      assert.equal(model.responsibilityCards, 7);
+      assert.equal(model.mappingCount, 22);
+      assert.equal(model.responsibilityCards, 10);
       // No legacy gallery/placeholder markup, no fallback evidence-note; a real Showcase section instead.
       assert.deepEqual([model.showcaseCards, model.placeholders, model.evidenceNote, model.showcaseSection], [0, 0, 0, 1]);
       // The Showcase section is a compact evidence index (one link per primary location), not a duplicate gallery.
@@ -124,37 +130,48 @@ try {
         'console-services.webp', 'ec2-ami-catalog.webp', 'ec2-create-key-pair.webp', 'ec2-key-pairs.webp',
         'ec2-launch-configuration.webp', 'ec2-launch-instance.webp', 'vpc-dashboard.webp',
       ]);
-      assert.deepEqual([model.targetLayers, model.targetDomains, model.targetDestinations], [3, 3, 2]);
+      assert.deepEqual([model.targetLayers, model.targetDomains, model.targetDestinations], [3, 6, 2]);
+      assert.equal(model.corePaths, 4, 'core architecture shows four independent execution paths');
+      assert.deepEqual(model.coreChips.sort(), ['Docker Engine', 'LocalStack', 'Python network broker', 'QEMU/KVM', 'conntrack', 'nftables'], 'core architecture names the selected technologies');
+      assert.deepEqual(model.releases, ['v1', 'v2'], 'Version 1 and Version 2 are both presented');
+      assert.deepEqual(model.milestoneSegments, [26, 6, 4, 16], 'milestone distribution counts only, no percentage');
       assert.deepEqual(model.progress, {
-        console: 'foundation', compute: 'foundation', images: 'console', storage: 'scope', vpc: 'configuration',
-        security: 'developing', 'advanced-network': 'planned', automation: 'planned', operations: 'planned', aws: 'planned',
+        console: 'foundation', compute: 'developing', images: 'partial', network: 'developing', security: 'developing',
+        application: 'partial', advanced: 'partial', operations: 'partial', expansion: 'proposed',
       });
       assert.equal(model.numericProgress, 0, 'milestone-only data must not render a progress bar');
-      assert.equal(model.roadmapMilestones, 8);
-      assert.equal(model.quickReferenceLinks, 26);
-      assert.equal(new Set(model.services.map(service => service.name)).size, 26, 'one primary explanation per service');
+      assert.equal(model.roadmapMilestones, 2);
+      assert.equal(model.quickReferenceLinks, 39);
+      assert.equal(new Set(model.services.map(service => service.name)).size, 39, 'one primary explanation per service');
       assert.doesNotMatch(await page.locator('main').textContent(), /pending verification|requires verification|unverified|確認待ち|確認中|要確認|確認が必要/i);
+      const mainText = await page.locator('main').textContent();
+      assert.doesNotMatch(mainText, /S1-\d{2}|STAGE_1|Phase 35|\bC1\b|\bH[1-4]\b|CLOUDLAB_STATE_DIR|\/home\/|\/mnt\/|C:\\/, 'no internal identifiers, findings or paths');
+      assert.doesNotMatch(mainText, /\b\d{1,3}(\.\d+)?\s?%|完了率\s*\d/, 'no completion percentage');
+      assert.match(mainText, /LocalStack/);
+      assert.match(mainText, /Python/);
+      assert.doesNotMatch(await page.title(), /互換を目指す/, 'the Japanese title must not imply AWS compatibility');
+      assert.doesNotMatch(await page.locator('#vpc-dashboard-heading ~ p').first().textContent(), /Docker|ポート公開/, 'VPC caption does not describe Docker networking');
       assert.deepEqual(model.domainIds, domains);
       assert.deepEqual(model.sectionIds, sectionOrder, 'section order');
       assert.deepEqual(model.navIds, sectionOrder, 'header navigation order equals page order');
       assert.deepEqual(model.mobileNavIds, sectionOrder);
       assert.deepEqual(model.footerNavIds, sectionOrder);
       assert.equal(model.legend, 1);
-      assert.equal(model.legendDefinitions, 7);
+      assert.equal(model.legendDefinitions, 9);
       assert.deepEqual(model.logos, ['AlmaLinux OS', 'Debian', 'Git', 'Linux', 'QEMU']);
       assert.deepEqual(model.oldSections, [], 'removed sections must not reappear');
-      assert.equal(model.diagrams, 14, 'eight diagrams; six have a compact variant');
+      assert.equal(model.diagrams, 12, 'seven SVG diagrams; five have a compact variant');
 
       // One source of truth: the catalog's runtime chip equals the Engine table status; no unexpected promotions.
       const byName = Object.fromEntries(model.services.map(s => [s.name, s]));
       for (const [resource, concept] of runtimePairs) assert.equal(byName[resource].runtime, model.mapping[concept], `${resource} runtime vs ${concept}`);
-      assert.deepEqual(model.services.filter(s => s.runtime === 'recorded').map(s => s.name).sort(), ['EC2-style compute', 'Public access / SSH']);
-      assert.deepEqual([byName['NAT Gateway'].model, byName['NAT Gateway'].runtime], ['metadata', 'pending-verification']);
-      assert.deepEqual([byName.VPC.model, byName.VPC.runtime], ['recorded', 'pending-verification']);
-      assert.deepEqual([byName['Security Groups'].model, byName['Security Groups'].runtime], ['partial', 'pending-verification']);
-      for (const name of ['AMI', 'Key Pairs', 'Elastic Network Interfaces', 'Virtual Private Gateway']) {
-        assert.deepEqual([byName[name].model, byName[name].runtime], ['pending', 'pending-verification']);
-      }
+      assert.deepEqual(model.services.filter(s => s.runtime === 'recorded').map(s => s.name).sort(), ['Key Pairs'], 'no VM or SSH runtime is promoted to recorded');
+      assert.deepEqual([byName['NAT Gateway'].model, byName['NAT Gateway'].runtime], ['metadata', 'selected']);
+      assert.deepEqual([byName.VPC.model, byName.VPC.runtime], ['metadata', 'selected']);
+      assert.deepEqual([byName['Security Groups'].model, byName['Security Groups'].runtime], ['partial', 'selected']);
+      assert.deepEqual([byName['EC2-style compute'].model, byName['EC2-style compute'].runtime], ['recorded', 'selected']);
+      for (const name of ['Transit Gateway', 'IAM', 'Elastic Load Balancing', 'AWS CloudFormation', 'CloudWatch-style monitoring']) assert.equal(byName[name].model, 'partial', name + ' keeps its recorded partial implementation');
+      for (const name of ['S3 / SQS / SNS', 'Docker sandbox', 'DNS / Route 53', 'Network ACLs']) assert.ok(byName[name], name + ' is in the catalog');
       checks.push({ ...model, services: model.services.map(s => [s.name, s.model, s.runtime]) });
 
       const layout = await page.evaluate(() => {
@@ -171,7 +188,7 @@ try {
         return { missing, duplicates, overflows, wide, scrollWidth: document.documentElement.scrollWidth };
       });
       assert.deepEqual(layout, { missing: [], duplicates: [], overflows: [], wide: [], scrollWidth: width }, JSON.stringify({ locale, width, ...layout }));
-      assert.equal(await page.locator('.diagram:visible').count(), 8);
+      assert.equal(await page.locator('.diagram:visible').count(), 7);
       if (width === 1440 || width === 390 || width === 1024) {
         await page.addScriptTag({ path: axePath });
         const violations = await page.evaluate(async () => {
@@ -243,9 +260,10 @@ try {
     assert.equal(await page.locator('[data-filter="networking"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('[data-service]:visible').count(), await page.locator('[data-service="networking"]').count());
     await page.locator('[data-filter="roadmap"]').click();
-    assert.equal(await page.locator('[data-service]:visible').count(), 10);
+    assert.equal(await page.locator('[data-service]:visible').count(), 11);
     await page.locator('[data-filter="all"]').click();
     assert.equal(await page.locator('.future-group').evaluate(node => node.open), false);
+    await page.locator('.catalog-group:not(.future-group) > summary').nth(1).click();
     await page.locator('[data-service="networking"] summary').first().click();
     assert.equal(await page.locator('[data-service="networking"][open]').count(), 1);
     await page.locator('[data-filter="networking"]').click();
@@ -254,7 +272,9 @@ try {
     await quickReference.locator('a[href="#service-aws-cloudformation"]').click();
     assert.equal(new URL(page.url()).hash, '#service-aws-cloudformation');
     assert.equal(await page.locator('#service-aws-cloudformation').evaluate(node => node.open && !node.hidden), true);
-    assert.equal(await page.locator('.future-group').evaluate(node => node.open && !node.hidden), true);
+    assert.equal(await page.locator('#service-aws-cloudformation').evaluate(node => node.closest('.catalog-group').open), true, 'deep link opens its category group');
+    await quickReference.locator('a[href="#service-terraform"]').click();
+    assert.equal(await page.locator('.future-group').evaluate(node => node.open && !node.hidden), true, 'deep link opens the Version 2 group');
 
     // Mobile menu: Enter opens, Escape closes, a link navigates and closes it.
     await page.setViewportSize({ width: 390, height: 844 });
@@ -288,7 +308,7 @@ try {
   for (const locale of ['ja', 'en']) {
     const plain = await browser.newPage({ javaScriptEnabled: false, reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
     await plain.goto(routeFor(locale).href, { waitUntil: 'load' });
-    assert.equal(await plain.locator('[data-service]').count(), 26, 'all services remain readable');
+    assert.equal(await plain.locator('[data-service]').count(), 39, 'all services remain readable');
     assert.equal(await plain.locator('[data-filters]').evaluate(node => node.hidden), true, 'filters are hidden without JavaScript');
     await plain.locator('.engine-index a[href="#engine-linux"]').click();
     assert.equal(new URL(plain.url()).hash, '#engine-linux');

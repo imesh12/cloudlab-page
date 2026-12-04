@@ -60,7 +60,7 @@ const Title = kind === 'provisioning' ? 'h5' : 'h4';
       <h5 id="image-comparison-heading">{copy.machine.comparison[locale]}</h5>
       <dl class="image-comparison-grid">
         <div><dt>Amazon EC2 AMI</dt><dd>{copy.machine.aws[locale]}</dd></div>
-        <div><dt>{ja ? 'CloudLabローカルイメージ（構想）' : 'CloudLab local image (proposed)'}</dt><dd>{copy.machine.local[locale]}</dd></div>
+        <div><dt>{ja ? 'CloudLabのローカルイメージ' : 'CloudLab local image'}</dt><dd>{copy.machine.local[locale]}</dd></div>
       </dl>
       <p class="engine-note">{copy.machine.migration[locale]}</p>
       <ul class="technical-references image-references">

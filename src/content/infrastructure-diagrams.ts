@@ -23,11 +23,11 @@ const provisioningLabels: Label[] = [
 
 const linuxLabels: Label[] = [
   [bi('CloudLab VPC control plane', 'CloudLab VPC制御プレーン'), bi('VPC, subnet and route metadata', 'VPC・サブネット・経路のメタデータ')],
-  [bi('Linux networking', 'Linuxネットワーク'), bi('IP routing · iproute2', 'IPルーティング・iproute2')],
-  [bi('Virtual network segments', '仮想ネットワーク区画'), bi('Linux Bridge · namespaces', 'Linux Bridge・ネットワーク名前空間')],
+  [bi('Linux networking', 'Linuxネットワーク'), bi('Routing · Netlink', 'ルーティング・Netlink')],
+  [bi('Virtual network segments', '仮想ネットワーク区画'), bi('Namespaces · Linux bridge', 'ネットワーク名前空間・Linuxブリッジ')],
   [bi('Virtual interfaces', '仮想ネットワークIF'), bi('TAP / TUN · veth', 'TAP / TUN・veth')],
   [bi('QEMU virtual machines', 'QEMU仮想マシン'), bi('Guest virtual NIC', 'ゲスト仮想NIC')],
-  [bi('Firewall policy', 'ファイアウォール'), bi('Filtering · NAT', 'フィルタリング・NAT')],
+  [bi('Firewall policy', 'ファイアウォール'), bi('nftables · conntrack', 'nftables・conntrack')],
   [bi('External connectivity', '外部接続'), bi('Physical NIC · VPN', '物理NIC・VPN')],
 ];
 

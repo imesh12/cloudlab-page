@@ -25,9 +25,9 @@ Add a guest catalog entry with its family, paired workload and image description
 
 Add reviewed logo files under `public/branding/technology/` and register them in `src/content/brand-marks.ts`. Use a generic Lucide icon when a suitable permitted asset is unavailable. Record provenance, usage requirements and artwork changes in the [public asset credits](../public/branding/technology/ATTRIBUTION.txt). The footer links to the same copy. Guest media licensing remains a separate check.
 
-Change the roadmap when implementation evidence or project direction changes. Milestones represent capabilities and carry status independently. Keep deployment to AWS labeled as a long-term objective until there is evidence of a supported workflow.
+Change the platform releases (Version 1, v0.1.0, and Version 2, v0.2.0) in `releases` in `src/content/development.ts` when the architecture record or release plan changes. Keep Version 2 labeled as a future direction and AWS deployment as a long-term objective.
 
-Update a progress card when its evidence establishes a new milestone. The current data has no complete work breakdown. A future quantitative dashboard needs an approved task inventory, completion criteria, deduplicated total, completed, active and planned counts, a snapshot date and a source reference. Do not derive percentages from service, screenshot or roadmap counts.
+Update `milestoneDistribution` and the domain cards in `src/content/development.ts` from the authoritative progress tracker. Show counts only: never publish a completion percentage or internal task identifiers unless the tracker defines an approved denominator.
 
 Set approved name, title, contact links and portfolio repository URL in the `project` object in `src/content/project.ts`. Fields with empty values are hidden where appropriate. Keep the public version free of private contact details and internal source links.
 

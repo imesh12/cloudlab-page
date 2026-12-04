@@ -8,6 +8,10 @@ Versions below describe the **portfolio website** only. They are independent of 
 - Added the planned target-system diagram beside the existing architecture and turned the single service catalog into an AWS implementation-scope guide. Added AMI, EC2 Key Pairs, ENI and Virtual Private Gateway as distinct entries.
 - Linked AWS concepts and local mechanisms back to the primary service entry. Preserved implementation evidence and technical boundaries while omitting repetitive public verification labels.
 - Added a milestone-based development dashboard and eight roadmap milestones. No task-count or percentage claims are made.
+- Architecture and content corrections before release: the Version 1 core architecture now shows the Python network broker, native QEMU/KVM and Linux networking, the Docker sandbox path and LocalStack-backed S3, SQS and SNS as four independent execution paths. The target architecture is labeled as long-term and covers Version 2 domains.
+- Expanded the AWS service catalog to 39 entries in category groups, with existing partial implementations (for example Transit Gateway, IAM, load balancing, CloudFormation and monitoring) reflected and Version 2 expansion and proposals kept separate. Added `selected` and `proposed` statuses, and reworded the EC2 and SSH runtime description so earlier demonstrations are not shown as current operation.
+- Replaced the generic roadmap with Version 1 (v0.1.0) and Version 2 (v0.2.0) platform releases. The progress dashboard adds a dated 26-milestone distribution (counts only) and keeps no completion percentage.
+- Fixed the Japanese title, the VPC dashboard caption and the developer ownership section.
 - Preserved all seven approved console captures, their primary placements, base path and screenshot viewer. Extended the browser regression checks for the new sections and evidence boundaries.
 
 Release history before 1.2.0 is reconstructed from the project documentation and the recorded review captures; the folder had no version-control history until the 1.2.0 baseline.

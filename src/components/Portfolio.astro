@@ -3,7 +3,7 @@ import type { Locale } from '../i18n';
 import { ui, nav, project, overview, objectives, visionFlow } from '../content/project';
 import { hasApprovedScreenshots } from '../content/showcase';
 import { cases, quality, profile } from '../content/engineering';
-import { developmentStages, roadmap } from '../content/development';
+import { developmentStages, releases } from '../content/development';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from './Header.astro';
 import Hero from './Hero.astro';
@@ -22,10 +22,10 @@ const { locale } = Astro.props;
 const ja = locale === 'ja';
 const sectionLabel = Object.fromEntries(nav.map(([id, name]) => [id, name[locale]]));
 const scope = [
-  ['server', ja ? 'ローカル仮想化' : 'Local virtualization', 'QEMU / Linux', '#engine-compute'],
-  ['network', ja ? '仮想ネットワーク' : 'Virtual networking', 'VPC / CIDR', '#network'],
+  ['server', ja ? 'ローカル仮想化' : 'Local virtualization', 'QEMU/KVM · Docker', '#engine-compute'],
+  ['network', ja ? '仮想ネットワーク' : 'Virtual networking', 'Namespaces · nftables', '#network'],
   ['layers', ja ? 'リソース管理' : 'Resource management', ja ? '制御プレーン' : 'Control plane', '#system'],
-  ['file', ja ? '将来のIaC連携' : 'Future IaC integration', 'AWS CloudFormation', '#roadmap'],
+  ['cloud', ja ? 'AWSサービス連携' : 'AWS services', 'LocalStack · S3 · SQS · SNS', '#engine-control'],
 ] as const;
 ---
 <BaseLayout locale={locale}>
@@ -41,7 +41,7 @@ const scope = [
     <section class="section shell" id="overview" aria-labelledby="overview-heading">
       <div class="overview-grid">
         <SectionHeading id="overview-heading" label={sectionLabel.overview} title={ja ? 'ローカルクラウド基盤を設計する' : 'Designing a local cloud platform'} />
-        <div class="overview-copy"><p>{overview.intro[locale]}</p><p>{overview.body[locale]}</p><p class="overview-role">{overview.role[locale]}</p></div>
+        <div class="overview-copy"><p>{overview.intro[locale]}</p><p>{overview.body[locale]}</p><p class="overview-role">{overview.role[locale]}</p><p class="overview-status">{overview.status[locale]}</p></div>
       </div>
       <section class="vision" aria-labelledby="vision-heading">
         <h3 id="vision-heading">{ja ? 'プロジェクトの目標' : 'Project objectives'}</h3>
@@ -100,25 +100,32 @@ const scope = [
 
     <section class="section section-band" id="roadmap" aria-labelledby="roadmap-heading">
       <DevelopmentProgress locale={locale} />
-      <div class="shell roadmap-layout">
-        <SectionHeading id="roadmap-heading" title={ja ? '開発ロードマップ' : 'Development roadmap'} description={ja ? '基盤機能から、ローカルで設計した構成をAWSへ展開する長期目標まで。' : 'From the platform foundation to the long-term goal of deploying locally designed infrastructure to AWS.'} />
-        <ol class="roadmap disclosure-list">
-          {roadmap.map((item, index) => <li id={`milestone-${item.id}`}>
-            <details open={index === 0}>
-              <summary><span class="milestone">{String(index + 1).padStart(2, '0')}</span><strong>{item.title[locale]}</strong><span class="progress-stage" data-stage={item.stage}>{developmentStages[item.stage][locale]}</span><Icon name="chevron" size={16} /></summary>
-              <p>{item.objective[locale]}<span class="roadmap-related">{item.related} · <a class="inline-link" href={`#${item.anchor}`}>{ja ? '関連設計' : 'Related design'}</a></span></p>
-            </details>
+      <div class="shell release-roadmap-block">
+        <SectionHeading id="roadmap-heading" title={releases.title[locale]} description={releases.lead[locale]} />
+        <ol class="roadmap release-roadmap">
+          {releases.items.map(item => <li id={`milestone-${item.id}`} data-release={item.id}>
+            <article>
+              <header>
+                <span class="release-version">{item.version}</span>
+                <span class="progress-stage" data-stage={item.stage}>{developmentStages[item.stage][locale]}</span>
+                <p class="release-label">{item.label[locale]}</p>
+                <h3>{item.title[locale]}</h3>
+              </header>
+              <p>{item.goal[locale]}</p>
+              <ul class="release-items">{item.items.map(entry => <li><Icon name="check" size={15} />{entry[locale]}</li>)}</ul>
+            </article>
           </li>)}
         </ol>
+        <p class="release-note">{releases.note[locale]} {releases.longTerm[locale]}</p>
       </div>
     </section>
 
     <section class="section shell" id="developer" aria-labelledby="developer-heading">
       <div class="profile">
-        <div><span class="icon-box"><Icon name="terminal" size={22} /></span><h2 id="developer-heading">{ja ? '開発者と担当範囲' : 'Engineering ownership'}</h2><p>{[project.developerName, project.developerTitle[locale]].filter(Boolean).join(' · ')}</p></div>
+        <div><span class="icon-box"><Icon name="terminal" size={22} /></span><h2 id="developer-heading">{ja ? '開発者と担当範囲' : 'Engineering ownership'}</h2><p>{[project.developerName, project.developerTitle[locale]].filter(Boolean).join(' · ')}</p><p class="profile-intro">{profile.intro[locale]}</p></div>
         <dl>
           <div><dt>{ja ? '技術領域' : 'Technical interests'}</dt><dd>{profile.interests[locale]}</dd></div>
-          <div><dt>{ja ? '担当範囲' : 'Project responsibilities'}</dt><dd>{profile.responsibilities[locale]}</dd></div>
+          <div><dt>{ja ? '担当範囲' : 'Project responsibilities'}</dt><dd><ul class="duty-list">{profile.duties.map(duty => <li>{duty[locale]}</li>)}</ul></dd></div>
           <div><dt>{ja ? 'AIを活用した開発' : 'AI-assisted development'}</dt><dd>{quality.ai[locale]}</dd></div>
         </dl>
         {project.contacts.length > 0 && <ul>{project.contacts.map(contact => <li><a href={contact.url}>{contact.label[locale]}</a></li>)}</ul>}

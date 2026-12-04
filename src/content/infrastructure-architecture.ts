@@ -10,7 +10,7 @@ export const infrastructureArchitecture = {
     lifecycle: bi('Image metadata and lifecycle', 'イメージのメタデータとライフサイクル'),
     comparison: bi('AWS AMI and CloudLab local image', 'AWS AMIとCloudLabのローカルイメージ'),
     aws: bi('An Amazon Machine Image supplies the software needed to boot an EC2 instance and includes configuration such as block-device mappings. AWS uses AMIs to launch instances and governs their visibility and launch permissions.', 'Amazon Machine Imageは、EC2インスタンスの起動に必要なソフトウェアと、ブロックデバイスマッピングなどの設定を提供します。AWSではAMIを使ってインスタンスを起動し、公開範囲や起動権限を管理します。'),
-    local: bi('The proposed CloudLab catalog would reference local base disks or installer media and record OS family, CPU architecture, boot mode, format and provenance. QEMU would attach an instance-specific writable disk.', 'CloudLabのカタログ構想では、ローカルのベースディスクまたはインストールメディアを参照し、OS系統、CPUアーキテクチャ、起動方式、形式、取得元を記録します。QEMUにはインスタンス専用の書き込み可能なディスクを接続します。'),
+    local: bi('The CloudLab catalog references local base disks or installer media and records OS family, CPU architecture, boot mode, format and provenance. QEMU attaches an instance-specific writable disk.', 'CloudLabのカタログは、ローカルのベースディスクまたはインストールメディアを参照し、OS系統、CPUアーキテクチャ、起動方式、形式、取得元を記録します。QEMUはインスタンス専用の書き込み可能なディスクを接続します。'),
     migration: bi('An AWS migration requires separate validation of the guest OS, boot mode, drivers, licensing and import requirements, plus format conversion where needed. Local images have no automatic AMI compatibility.', 'AWSへの移行では、ゲストOS、起動方式、ドライバー、ライセンス、インポート要件を個別に検証し、必要に応じて形式を変換します。ローカルイメージにAMI互換性が自動的に付与されることはありません。'),
   },
   provisioning: {
@@ -21,7 +21,7 @@ export const infrastructureArchitecture = {
   },
   linux: {
     title: bi('Linux-Based Virtual Networking', 'Linuxベースの仮想ネットワーク基盤'),
-    intro: bi('The VPC control plane models configuration. A Linux data plane could attach guests to local segments and carry packets.', 'VPC制御プレーンが構成を管理します。Linuxのデータプレーンは、ゲストをローカルのネットワーク区画につなぎ、パケットを転送する実行方式の候補です。'),
+    intro: bi('The VPC control plane models configuration. The Linux data plane built on namespaces, bridges, TAP interfaces and nftables attaches guests to isolated segments and carries packets.', 'VPC制御プレーンが構成を管理します。名前空間、ブリッジ、TAP、nftablesで構成するLinuxのデータプレーンが、ゲストを分離されたネットワーク区画につなぎ、パケットを転送します。'),
     alt: bi('The VPC control plane feeds Linux networking, virtual segments, virtual interfaces and QEMU guests. Dashed connections mark design paths for guest attachment, firewall enforcement and external connectivity.', 'VPC制御プレーンからLinuxネットワーク、仮想セグメント、仮想インターフェース、QEMUゲストにつながります。破線はゲスト接続、ファイアウォール適用、外部接続の設計上の経路を示します。'),
     solid: bi('Conceptual relationship', '構成上の関係（概念）'),
     dashed: bi("Runtime design path", "実行時の設計経路"),
@@ -36,7 +36,7 @@ export const imageFormats = [
 
 export const imageLifecycle = [
   [bi('Register and verify', '登録・検証'), bi('Record the source, checksum, version, architecture, firmware requirements, format and license before admitting an image to a catalog.', 'カタログへ登録する前に取得元、チェックサム、バージョン、アーキテクチャ、ファームウェア要件、形式、ライセンスを記録します。')],
-  [bi('Reuse and allocate', '再利用・ディスク割り当て'), bi('Keep the base image immutable. Allocate a fresh disk for an ISO, clone a base, or create a copy-on-write overlay where supported. qemu-img is a candidate for offline disk operations.', 'ベースイメージは変更せず、ISO向けの新規ディスク、ベースの複製、または対応環境でのコピーオンライトを用意します。オフラインのディスク操作にはqemu-imgが候補です。')],
+  [bi('Reuse and allocate', '再利用・ディスク割り当て'), bi('Keep the base image immutable. Allocate a fresh disk for an ISO, clone a base, or create a copy-on-write overlay where supported. qemu-img performs offline disk operations.', 'ベースイメージは変更せず、ISO向けの新規ディスク、ベースの複製、または対応環境でのコピーオンライトを用意します。オフラインのディスク操作にはqemu-imgを使います。')],
   [bi('Initialize the guest', 'ゲスト初期化'), bi('A compatible prebuilt guest can use cloud-init and an appropriate data source for first-boot identity and access settings. Installer-based guests follow the OS installation workflow.', '対応する構築済みゲストでは、cloud-initと適切なデータソースで初回起動時の識別情報やアクセスを設定できます。インストールメディアからの起動ではOSのインストール手順を使用します。')],
   [bi('Retire safely', '安全に廃止'), bi('Track which instances and overlays depend on a base. Retire outdated images only after resolving those references and checking retention requirements.', 'インスタンスとオーバーレイが参照するベースを追跡します。参照関係を解消し、保持要件を確認してから旧イメージを廃止します。')],
 ] as const;
@@ -66,7 +66,7 @@ export const provisioningStages: ProvisioningStage[] = [
 
 export const networkingLayers = [
   [bi('AWS-inspired configuration', 'AWSを参考にしたリソース構成'), bi('The control plane records VPCs, CIDRs, subnet membership, security policies and route targets. Metadata analysis can assess possible paths from these relationships.', '制御プレーンにVPC、CIDR、サブネットの所属、セキュリティポリシー、ルートターゲットを記録します。リソース間の関係から構成上の到達性を評価できます。')],
-  [bi('Segments and guest interfaces', 'セグメントとゲストインターフェース'), bi('A Linux bridge can switch Ethernet frames between virtual interfaces. A QEMU virtual NIC can connect to host-side TAP. TUN carries IP packets, while veth pairs can connect separate network namespaces.', 'Linux Bridgeは仮想インターフェース間でEthernetフレームを転送できます。QEMUの仮想NICはホスト側のTAPに接続できます。TUNはIPパケットを扱い、vethペアは異なるネットワーク名前空間を接続できます。')],
-  [bi('Forwarding, policy and uplink', '転送・ポリシー・外部接続'), bi('Linux routing and forwarding can steer traffic to a physical network interface. iproute2 can configure links and routes. nftables or iptables can apply filtering and NAT; WireGuard is a candidate for encrypted VPN paths.', 'LinuxのルーティングとIP転送で、物理ネットワークインターフェースへの経路を構成できます。iproute2でリンクや経路を設定し、nftablesやiptablesでフィルタリングやNATを行えます。暗号化VPNの候補にはWireGuardがあります。')],
+  [bi('Segments and guest interfaces', 'セグメントとゲストインターフェース'), bi('A Linux bridge switches Ethernet frames between virtual interfaces, and each subnet maps to a bridge inside its VPC namespace. A TAP interface connects a QEMU virtual NIC to the host side, and veth pairs link separate network namespaces.', 'Linuxブリッジが仮想インターフェース間でEthernetフレームを転送し、各サブネットはVPC名前空間内のブリッジに対応します。TAPがQEMUの仮想NICをホスト側に接続し、vethペアが別々のネットワーク名前空間をつなぎます。')],
+  [bi('Forwarding, policy and uplink', '転送・ポリシー・外部接続'), bi('Linux routing and forwarding steer traffic toward the uplink, and Netlink configures links and routes. nftables with conntrack applies stateful filtering, stateless ACL rules and NAT. WireGuard-related modules support encrypted VPN paths.', 'LinuxのルーティングとIP転送でアップリンクへの経路を構成し、Netlinkでリンクと経路を設定します。nftablesとconntrackで、ステートフルなフィルタリング、ステートレスなACL、NATを行います。暗号化VPNにはWireGuard関連のモジュールを使います。')],
   [bi('Runtime verification', '実行時の検証'), bi('Check the actual host interfaces, route tables, packet captures, firewall policy enforcement, NAT translation and VPN tunnels. A metadata reachability result cannot establish that packets reach the guest or exit the host.', '実環境のインターフェース、ルートテーブル、パケットキャプチャ、ファイアウォールの適用、NAT変換、VPNトンネルを確認します。メタデータ上の到達性評価では、ゲストへの到達やホストからの転送は確認できません。')],
 ] as const;

@@ -11,7 +11,7 @@ export const layers = [
 
 export const architecture = {
   system: bi('System architecture', 'システムアーキテクチャ'),
-  systemIntro: bi("The current design separates console actions, resource state and runtime behavior so a change can be traced from request to execution.", "現在の設計では、管理操作、リソースの状態、実行時の動作を分け、要求から実行まで構成変更を追えるようにしています。"),
+  systemIntro: bi("The design separates console actions, resource state and runtime behavior so a change can be traced from request to execution.", "設計では、管理操作、リソースの状態、実行時の動作を分け、要求から実行まで構成変更を追えるようにしています。"),
   systemAlt: bi('Administrator and console feed management APIs and control-plane state. Compute and network runtimes share the local host.', '管理者がコンソールを操作し、管理APIを経由して制御プレーンの状態を管理します。コンピュートとネットワークの実行環境はローカルホストを共有します。'),
   administrator: bi('Administrator / browser', '管理者 / ブラウザー'),
   runtime: bi('Infrastructure runtime', 'インフラ実行環境'),
@@ -57,3 +57,24 @@ export const networkFlow = [
   bi('Check VPC and subnet consistency', 'VPCとサブネットの整合性を確認'),
   bi('Confirm gateway attachment and report path evaluation', 'ゲートウェイのアタッチ状態を確認し、経路の評価結果を提示'),
 ];
+
+const chips = (...items: string[]) => items;
+export const core = {
+  badge: bi('Version 1 design', 'Version 1の設計'),
+  title: bi('CloudLab Version 1 core architecture', 'CloudLab Version 1のコアアーキテクチャ'),
+  intro: bi('One console and one control plane drive four independent execution paths: native virtual machines, native Linux networking, Docker sandboxes and LocalStack-backed AWS services. CloudLab is not a front end for any single backend.', '1つのコンソールと1つの制御プレーンが、4つの独立した実行経路（ネイティブ仮想マシン、ネイティブLinuxネットワーク、Dockerサンドボックス、LocalStack連携のAWSサービス）を制御します。CloudLabは、特定のバックエンドの操作画面にとどまりません。'),
+  caption: bi('Conceptual Version 1 architecture. The components describe the selected design and existing work. Release acceptance is tracked separately.', 'Version 1の概念アーキテクチャ。構成要素は、採用した設計と既存の実装を示します。リリース判定は別に管理します。'),
+  link: bi('Explore the infrastructure engines', 'インフラ基盤の詳細を見る'),
+  targetLink: bi('See the long-term target architecture', '長期の目標アーキテクチャを見る'),
+  tiers: [
+    { icon: 'monitor', title: bi('Management console', '管理コンソール'), chips: chips('Next.js 16', 'React', 'TypeScript', 'AWS Cloudscape Design System'), note: bi('AWS-style workflows for resources, images and networks', 'リソース、イメージ、ネットワークのためのAWS形式の操作画面') },
+    { icon: 'braces', title: bi('Custom control plane', '独自の制御プレーン'), chips: chips('Node.js', 'TypeScript', 'REST APIs'), note: bi('Resource management · authorization · resource state · lifecycle orchestration', 'リソース管理・認可・リソース状態・ライフサイクル制御') },
+  ],
+  paths: [
+    { id: 'vm', icon: 'server', title: bi('Native VM engine', 'ネイティブVMエンジン'), chips: chips('QEMU/KVM', 'QMP', 'cloud-init', 'SSH keys', 'QCOW2', 'RAW', 'qemu-img'), note: bi('VM lifecycle management on full guest operating systems', 'ゲストOSを実行するVMのライフサイクル管理') },
+    { id: 'network', icon: 'network', title: bi('Native network infrastructure', 'ネイティブネットワーク基盤'), chips: chips('Python network broker', 'Network namespaces', 'Netlink', 'Linux bridges', 'TAP', 'veth', 'nftables', 'conntrack', 'IPAM'), note: bi('Isolated VPCs, routing and policy evaluation', '分離されたVPC、ルーティング、ポリシー評価') },
+    { id: 'docker', icon: 'boxes', title: bi('Docker sandbox engine', 'Dockerサンドボックスエンジン'), chips: chips('Docker Engine'), note: bi('Container sandbox workloads on an execution path separate from QEMU VM networking', 'QEMU VMのネットワークとは別の実行経路で動く、コンテナのサンドボックス') },
+    { id: 'aws', icon: 'cloud', title: bi('AWS service integration', 'AWSサービス連携'), chips: chips('LocalStack', 'AWS SDK for JavaScript', 'S3', 'SQS', 'SNS'), note: bi('Supported local AWS service endpoints', '対応するローカルのAWSサービスエンドポイント') },
+  ],
+  host: { title: bi('Infrastructure host', 'インフラホスト'), chips: [bi('Linux', 'Linux'), bi('Local hardware', 'ローカルのハードウェア'), bi('CPU', 'CPU'), bi('Memory', 'メモリ'), bi('Persistent storage', '永続ストレージ'), bi('Networking', 'ネットワーク')] },
+} as const;

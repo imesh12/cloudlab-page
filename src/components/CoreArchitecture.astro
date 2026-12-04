@@ -1,0 +1,36 @@
+---
+import type { Locale } from '../i18n';
+import { core } from '../content/architecture';
+import Icon from './Icon.astro';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+---
+<article class="architecture-card core-architecture" id="system" aria-labelledby="core-architecture-heading">
+  <header>
+    <span class="status status-selected">{core.badge[locale]}</span>
+    <h3 id="core-architecture-heading">{core.title[locale]}</h3>
+    <p>{core.intro[locale]}</p>
+  </header>
+  <figure class="blueprint core-map">
+    <ol class="core-tiers">
+      {core.tiers.map(tier => <li>
+        <strong><Icon name={tier.icon} size={18} />{tier.title[locale]}</strong>
+        <ul class="core-chips">{tier.chips.map(chip => <li>{chip}</li>)}</ul>
+        {tier.note && <span>{tier.note[locale]}</span>}
+      </li>)}
+    </ol>
+    <ul class="core-paths">
+      {core.paths.map(path => <li data-core-path={path.id}>
+        <strong><Icon name={path.icon} size={18} />{path.title[locale]}</strong>
+        <ul class="core-chips">{path.chips.map(chip => <li>{chip}</li>)}</ul>
+        <span>{path.note[locale]}</span>
+      </li>)}
+    </ul>
+    <div class="core-host">
+      <strong><Icon name="terminal" size={18} />{core.host.title[locale]}</strong>
+      <ul class="core-chips">{core.host.chips.map(chip => <li>{chip[locale]}</li>)}</ul>
+    </div>
+    <figcaption>{core.caption[locale]}</figcaption>
+  </figure>
+  <p class="domain-link"><a class="inline-link" href="#engine-compute">{core.link[locale]}</a> · <a class="inline-link" href="#target-architecture">{core.targetLink[locale]}</a></p>
+</article>

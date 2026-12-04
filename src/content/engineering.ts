@@ -27,6 +27,14 @@ export const cases: CaseStudy[] = [
     outcome: bi("The QEMU lifecycle is the compute foundation. Supported profiles and recovery paths remain separate work.", "QEMUのライフサイクル管理を仮想化の土台とし、構成プロファイルと障害復旧経路は別に扱います。"),
   },
   {
+    title: bi('Network broker and privilege separation', 'ネットワークブローカーと権限の分離'),
+    problem: bi('Creating namespaces, bridges and TAP interfaces needs privileges that the control plane should not hold.', '名前空間、ブリッジ、TAPの作成には特権が必要ですが、制御プレーンに特権を持たせたくありません。'),
+    considerations: bi('Resources must land in the correct namespace, descriptor ownership must be clear, and unknown outcomes must not be adopted blindly.', 'リソースを正しい名前空間に作る必要があり、ディスクリプタの所有を明確にし、結果が不明な操作を安易に引き継がないことが求められます。'),
+    approach: bi('A Python broker accepts authenticated requests over Unix sockets, performs only narrow operations and records transactions in a durable journal.', 'Pythonのブローカーが、Unixソケット上の認証済みリクエストを受け、用途を絞った操作だけを実行し、永続ジャーナルにトランザクションを記録します。'),
+    value: bi('Keeps privileged work small and auditable, and separates it from application logic.', '特権が必要な処理を小さく監査しやすい範囲に限定し、アプリケーションの処理から切り離せます。'),
+    outcome: bi('The broker foundation is implemented. Integration with the QEMU runtime and its qualification continue for Version 1.', 'ブローカーの基盤は実装済みです。QEMU実行基盤との統合と評価をVersion 1に向けて進めています。'),
+  },
+  {
     title: bi('NAT route validation', 'NAT向けルートの検証'),
     problem: bi('A NAT route can reference a missing, unusable or cross-VPC gateway.', 'NAT向けルートが、存在しない、利用できない、または別VPCのゲートウェイを参照する可能性があります。'),
     considerations: bi('Target type, resource existence, lifecycle state and ownership all affect validity.', 'ターゲット種別、リソースの存在、状態、所属VPCが妥当性を左右します。'),
@@ -89,33 +97,46 @@ export const quality = {
 };
 
 export const technologies = [
-  [bi('Console and APIs', 'コンソール・API'), [
+  [bi('Console and control plane', 'コンソール・制御プレーン'), [
     ['Next.js', bi('Structure console pages and management application routes.', 'コンソール画面と管理アプリのルーティングを構成。')],
     ['React', bi('Compose reusable resource-management views.', '再利用できるリソース管理画面を構成。')],
     ['TypeScript', bi('Type resource models and API contracts.', 'リソースモデルとAPI契約を型で定義。')],
     ['Cloudscape Design System', bi('Provide components for infrastructure management workflows.', 'インフラ管理フローに適したUIコンポーネントを提供。')],
-    ['Node.js', bi('Run JavaScript tooling and application logic.', 'JavaScriptの開発ツールとアプリケーション処理を実行。')],
-    ['pnpm', bi('Manage platform dependencies reproducibly.', 'プラットフォームの依存関係を再現可能な形で管理。')],
+    ['Node.js', bi('Run the control plane, REST APIs and resource orchestration.', '制御プレーン、REST API、リソースのオーケストレーションを実行。')],
   ]],
-  [bi('Runtime and networking', '実行環境・ネットワーク'), [
-    ['QEMU', bi('Provide guest virtualization for local compute.', 'ローカルコンピュート向けにゲストの仮想化を提供。')],
-    ['Linux', bi('Provide the host-side infrastructure environment.', 'ホスト側のインフラ環境を提供。')],
-    ['WSL2', bi('Provide a Linux development environment on Windows.', 'Windows上でLinux開発環境を提供。')],
-    ['TCP/IP', bi('Define connectivity and transport behavior.', '通信とトランスポートの挙動を定義。')],
-    ['IPv4 / CIDR', bi('Express address ranges and subnet boundaries.', 'アドレス範囲とサブネット境界を表現。')],
-    ['Routing', bi('Model paths and gateway decisions.', '経路とゲートウェイ選択をモデル化。')],
-    ['Virtual networking', bi('Connect and isolate local virtual resources.', 'ローカルの仮想リソースを接続・分離。')],
-    ['SSH', bi('Provide controlled administrative access to guests.', 'ゲストへの管理アクセスに使用。')],
+  [bi('Virtualization, containers and storage', '仮想化・コンテナ・ストレージ'), [
+    ['QEMU', bi('Run full guest operating systems, with KVM acceleration where the host supports it.', 'ゲストOSを実行。ホストが対応する場合はKVMで高速化。')],
+    ['QMP', bi('Control running guests through the QEMU Machine Protocol.', 'QEMU Machine Protocolで稼働中のゲストを制御。')],
+    ['cloud-init', bi('Initialize supported Linux guests with identity and SSH keys.', '対応するLinuxゲストを、識別情報とSSH鍵で初期化。')],
+    ['qemu-img', bi('Create and manage QCOW2 and RAW virtual disks.', 'QCOW2とRAWの仮想ディスクを作成・管理。')],
+    ['Docker Engine', bi('Run sandbox containers and LocalStack on separate execution paths.', 'サンドボックスのコンテナとLocalStackを、独立した実行経路で動かす。')],
   ]],
-  [bi('Development and AWS references', '開発・AWS参照技術'), [
+  [bi('Native networking and security', 'ネイティブネットワーク・セキュリティ'), [
+    ['Python network broker', bi('Perform narrowly authorized privileged network operations.', '権限の必要なネットワーク操作を、用途を絞って認証付きで実行。')],
+    ['Network namespaces', bi('Isolate each VPC, including overlapping CIDRs.', 'CIDRが重複する場合も含め、VPCごとに分離。')],
+    ['Netlink', bi('Configure links, addresses and routes programmatically.', 'リンク、アドレス、経路をプログラムから設定。')],
+    ['Linux bridge · TAP · veth', bi('Segment subnets and connect guests and namespaces.', 'サブネットを分け、ゲストと名前空間を接続。')],
+    ['nftables · conntrack', bi('Apply stateful and stateless policy, NAT and address mapping.', 'ステートフル・ステートレスなポリシー、NAT、アドレス変換を適用。')],
+  ]],
+  [bi('AWS services and portability', 'AWSサービス・移植性'), [
+    ['LocalStack', bi('Back supported S3, SQS and SNS operations as a separate path.', '対応するS3、SQS、SNSの操作を、独立した経路で提供。')],
+    ['AWS SDK for JavaScript', bi('Call local AWS service endpoints from the control plane.', '制御プレーンからローカルのAWSサービスのエンドポイントを呼び出す。')],
+    ['AWS CloudFormation', bi('Existing template engine, and the future export target for portable definitions.', '既存のテンプレートエンジン。移植可能な定義の将来の出力先。')],
     ['Git', bi('Track implementation history and support review.', '実装履歴を管理しレビューを支援。')],
-    ['Amazon EC2', bi('Reference for compute resource and lifecycle concepts.', 'コンピュートリソースとライフサイクルの参照。')],
-    ['Amazon VPC', bi('Reference for virtual networking and isolation models.', '仮想ネットワークと分離モデルの参照。')],
-    ['AWS CloudFormation', bi('Future target for portable infrastructure definitions.', '移植可能なインフラ定義の将来の出力先。')],
   ]],
 ] as const;
 
 export const profile = {
-  interests: bi('AWS infrastructure, Linux server engineering, network engineering, infrastructure design and development, virtualization, automation, security architecture and full-stack infrastructure tooling.', 'AWSクラウド基盤、Linuxサーバー、ネットワーク、インフラ設計・構築、仮想化、インフラ自動化、セキュリティ設計、フルスタックなインフラ管理ツール。'),
-  responsibilities: bi("I define the project concept, requirements and architecture, choose technologies, model the resources and plan the work. I guide AI-assisted implementation, validate and troubleshoot behavior, review security decisions and document the results.", "プロジェクトの構想、要件、アーキテクチャを定め、技術選定とリソース設計、開発計画を担当します。AIを活用した実装を管理し、技術検証、障害調査、セキュリティの検討、ドキュメント作成を行います。"),
+  intro: bi('I design and develop CloudLab as an independent infrastructure engineering project, focusing on virtualization, networking, security, resource management and cloud automation.', 'AWSのインフラ構成を参考に、仮想化、ネットワーク、セキュリティ、インフラ管理APIを組み合わせたCloudLabの設計・開発を進めています。'),
+  interests: bi('AWS infrastructure, Linux server engineering, network engineering, virtualization, automation, security architecture and full-stack infrastructure tooling.', 'AWSクラウド基盤、Linuxサーバー、ネットワーク、仮想化、インフラ自動化、セキュリティ設計、フルスタックなインフラ管理ツール。'),
+  duties: [
+    bi('Project concept and development purpose', 'プロジェクトの構想と開発目的'),
+    bi('Architecture design and AWS service research', 'アーキテクチャ設計とAWSサービスの調査'),
+    bi('Technology selection and infrastructure design', '技術選定とインフラ設計'),
+    bi('Resource modeling and development planning', 'リソースモデルの設計と開発計画'),
+    bi('Supervision of AI-assisted implementation', 'AIを活用した実装の管理'),
+    bi('Technical review, validation and troubleshooting', '技術レビュー、検証、障害調査'),
+    bi('Security design decisions', 'セキュリティ設計の判断'),
+    bi('Documentation', 'ドキュメントの作成'),
+  ],
 };

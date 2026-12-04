@@ -52,7 +52,7 @@ for (const button of buttons) {
     for (const group of groups) {
       group.hidden = !group.querySelector('[data-service]:not([hidden])');
       // The collapsed future-services group opens while a filter is active so matches are visible.
-      if (group instanceof HTMLDetailsElement && group.hasAttribute('data-collapsible')) group.open = mode !== 'all';
+      if (group instanceof HTMLDetailsElement && group.hasAttribute('data-collapsible')) group.open = mode !== 'all' || group.hasAttribute('data-open-default');
     }
     if (filterStatus) filterStatus.textContent = filterStatus.dataset.template?.replace('{count}', String(cards.filter(card => !card.hidden).length)) ?? '';
   });

@@ -8,7 +8,9 @@ import ServiceScopeCard from './ServiceScopeCard.astro';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const ja = locale === 'ja';
-const filters = [['all', ja ? 'すべて' : 'All'], ...Object.entries(categories).map(([key, label]) => [key, label[locale]]), ['roadmap', ja ? '開発予定' : 'Roadmap']];
+const filters = [['all', ja ? 'すべて' : 'All'], ...Object.entries(categories).map(([key, label]) => [key, label[locale]]), ['roadmap', ja ? 'Version 2' : 'Version 2']];
+const groupOrder = ['compute', 'networking', 'storage', 'security', 'application', 'orchestration', 'monitoring'] as const;
+const groupedServices = groupOrder.map(key => [key, services.filter(service => service.category === key)] as const).filter(([, list]) => list.length > 0);
 ---
 <div data-catalog>
   <div class="filter-list" role="group" aria-label={ja ? 'サービスの絞り込み' : 'Filter services'} data-filters hidden>
@@ -16,15 +18,16 @@ const filters = [['all', ja ? 'すべて' : 'All'], ...Object.entries(categories
   </div>
   <p class="sr-only" role="status" data-filter-status data-template={ja ? '{count}件のサービス' : '{count} services'}></p>
   <div id="catalog-results">
-    <div class="catalog-group" data-service-group>
-      <h3>{ja ? '基盤機能と設計対象' : 'Foundation and design scope'}</h3>
+    <p class="group-note catalog-scope-note">{ja ? 'Version 1の開発範囲と、これまでに実装した機能を、AWSのサービス領域ごとに整理しています。各項目で、構成管理（リソースモデル）と実行基盤の状態を分けて示します。' : 'Version 1 scope and the existing inventory, grouped by AWS service domain. Each entry separates the resource model from the runtime design.'}</p>
+    {groupedServices.map(([key, list], index) => <details class="catalog-group" data-service-group data-collapsible data-open-default={index === 0 || undefined} open={index === 0}>
+      <summary><strong>{categories[key][locale]}</strong><span class="group-count">{ja ? `${list.length}件` : `${list.length}`}</span><Icon name="chevron" size={17} /></summary>
       <div class="accordion-list service-scope-list">
-        {services.map(service => <ServiceScopeCard {service} {locale} />)}
+        {list.map(service => <ServiceScopeCard {service} {locale} />)}
       </div>
-    </div>
+    </details>)}
     <details class="catalog-group future-group" data-service-group data-collapsible>
-      <summary><strong>{ja ? `今後のサービス（${futureServices.length}件）` : `Future services (${futureServices.length})`}</strong><span class="status status-planned">{statuses.planned[locale]}</span><Icon name="chevron" size={17} /></summary>
-      <p class="group-note">{ja ? '実装の順序はロードマップにまとめています。' : 'See the roadmap for how these capabilities fit together.'}</p>
+      <summary><strong>{ja ? `Version 2の拡張（${futureServices.length}件）` : `Version 2 expansion (${futureServices.length})`}</strong><span class="status status-planned">{statuses.planned[locale]}</span><Icon name="chevron" size={17} /></summary>
+      <p class="group-note">{ja ? 'Version 1の受け入れ後に進める拡張です。候補技術は提案段階で、AWSとの完全な対応を約束するものではありません。' : 'Expansion after Version 1 acceptance. Backends shown are proposals, and none is a commitment to full AWS parity.'}</p>
       <div class="accordion-list service-scope-list">
         {futureServices.map(service => <ServiceScopeCard {service} {locale} future />)}
       </div>

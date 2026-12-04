@@ -26,7 +26,7 @@ const heroAvailable = Boolean(hero?.available);
         <a class="button button-secondary" href="#services">{ui.capabilities[locale]}</a>
       </div>
       <ul class="hero-tags" aria-label={ja ? '主要技術' : 'Key technologies'}>
-        <li>QEMU</li><li>Linux / WSL2</li><li>TypeScript</li><li>Cloudscape</li>
+        <li>QEMU/KVM</li><li>Docker</li><li>LocalStack</li><li>Linux</li><li>TypeScript</li>
       </ul>
       <a class="technical-link" href="#infrastructure-engine"><Icon name="waypoints" size={17} />{ui.engine[locale]}</a>
     </div>
@@ -46,7 +46,7 @@ const heroAvailable = Boolean(hero?.available);
             <circle cx="300" cy="28" r="4"/><circle cx="101" cy="64" r="3"/><circle cx="300" cy="64" r="3"/><circle cx="499" cy="64" r="3"/>
           </svg>
           <div class="hero-nodes">
-            <div><Icon name="server" size={19} /><b>{ja ? 'コンピュート' : 'Compute'}</b><small>QEMU VM</small></div>
+            <div><Icon name="server" size={19} /><b>{ja ? 'コンピュート' : 'Compute'}</b><small>QEMU/KVM</small></div>
             <div><Icon name="network" size={19} /><b>{ja ? 'ネットワーク' : 'Network'}</b><small>VPC / CIDR</small></div>
             <div><Icon name="shield" size={19} /><b>{ja ? 'セキュリティ' : 'Security'}</b><small>{ja ? 'アクセス制御' : 'Access rules'}</small></div>
           </div>

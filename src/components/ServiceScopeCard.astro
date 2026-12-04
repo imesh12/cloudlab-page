@@ -10,7 +10,7 @@ const ja = locale === 'ja';
 const { name, category, evidence } = service;
 const entry = resourceStatus[name];
 const domain = serviceDomain[name];
-const icons = { compute: 'cpu', networking: 'network', storage: 'disk', security: 'shield', monitoring: 'monitor', orchestration: 'layers', management: 'boxes' } as const satisfies Record<Category, string>;
+const icons = { compute: 'cpu', networking: 'network', storage: 'disk', security: 'shield', application: 'boxes', monitoring: 'monitor', orchestration: 'layers', management: 'boxes' } as const satisfies Record<Category, string>;
 ---
 <details data-service={category} data-resource={name} data-future={future || undefined}
   id={serviceAnchor(name)} data-model-status={future ? undefined : entry.model} data-runtime-status={future ? undefined : entry.runtime}>
@@ -20,6 +20,7 @@ const icons = { compute: 'cpu', networking: 'network', storage: 'disk', security
     {!future && (entry.model !== 'pending' || evidence) && <span class={`status status-${entry.model === 'pending' ? 'reference' : entry.model}`}>
       {entry.model === 'pending' ? (ja ? '管理画面・操作フロー' : 'Console workflow') : statuses[entry.model][locale]}
     </span>}
+    {future && entry.model === 'proposed' && <span class="status status-proposed">{statuses.proposed[locale]}</span>}
     <Icon name="chevron" size={17} />
   </summary>
   <dl class="detail-grid">

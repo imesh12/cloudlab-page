@@ -11,16 +11,19 @@ const layers = [
   ['layers', bi('Resource control plane', 'リソース制御プレーン')],
 ] as const;
 const domains = [
-  ['cpu', bi('Compute & storage', 'コンピュートとストレージ'), bi('Virtualization, machine images and storage management', '仮想化、マシンイメージ、ストレージ管理')],
-  ['network', bi('Networking & security', 'ネットワークとセキュリティ'), bi('Virtual networking, network security and identity & access management', '仮想ネットワーク、ネットワークセキュリティ、ID・アクセス管理')],
-  ['waypoints', bi('Operations & automation', '運用と自動化'), bi('Monitoring, logging, load balancing and infrastructure orchestration', '監視、ログ管理、負荷分散、インフラ構成管理')],
+  ['cpu', bi('Compute & storage', 'コンピュートとストレージ'), bi('Virtual machines, Docker sandboxes, machine images, persistent volumes and snapshots', '仮想マシン、Dockerサンドボックス、マシンイメージ、永続ボリューム、スナップショット')],
+  ['network', bi('Networking & security', 'ネットワークとセキュリティ'), bi('Isolated VPCs, security groups, network ACLs, peering, endpoints, Transit Gateway and VPN', '分離されたVPC、セキュリティグループ、ネットワークACL、ピアリング、エンドポイント、Transit Gateway、VPN')],
+  ['cloud', bi('AWS application services', 'AWSアプリケーションサービス'), bi('S3, SQS and SNS through LocalStack, with databases and serverless services under consideration', 'LocalStack経由のS3・SQS・SNSと、検討中のデータベース・サーバーレスサービス')],
+  ['waypoints', bi('Load balancing & scaling', '負荷分散とスケーリング'), bi('Application and network load balancers, target groups, launch templates and Auto Scaling', 'ALB・NLB、ターゲットグループ、起動テンプレート、Auto Scaling')],
+  ['monitor', bi('Monitoring & cost', '監視とコスト'), bi('Metrics, logs, alarms, audit events and usage-based cost reports', 'メトリクス、ログ、アラーム、監査イベント、使用量に基づくコストレポート')],
+  ['file', bi('Infrastructure as code & identity', 'IaCとID管理'), bi('CloudFormation, Terraform and advanced IAM with temporary credentials', 'CloudFormation、Terraform、一時認証を備えたIAMの拡張')],
 ] as const;
 ---
 <article class="architecture-card target-architecture" id="target-architecture" aria-labelledby="target-architecture-heading">
   <header>
-    <span class="status status-planned">{ja ? '目標アーキテクチャ' : 'Planned target system'}</span>
-    <h3 id="target-architecture-heading">{ja ? '完成時の目標アーキテクチャ' : 'Target System Architecture'}</h3>
-    <p>{ja ? 'コンピュート、ネットワーク、運用機能が同じリソースモデルを共有し、ローカルでの実行と、将来のAWSへの展開につながる構想です。' : 'The completed platform would use a shared resource model across compute, networking and operations, with local execution and a future export path to AWS.'}</p>
+    <span class="status status-planned">{ja ? '長期の目標アーキテクチャ' : 'Long-term target architecture'}</span>
+    <h3 id="target-architecture-heading">{ja ? '完成時の目標アーキテクチャ' : 'Target platform architecture'}</h3>
+    <p>{ja ? 'Version 1のコアを土台に、Version 2以降で拡張する領域を加えた完成時の構成案です。現在稼働している構成ではありません。' : 'The Version 1 core extended with the domains planned for Version 2 and beyond. This is the intended end state, not a description of what runs today.'}</p>
   </header>
   <figure class="blueprint target-map">
     <ol class="target-layers">
@@ -33,7 +36,7 @@ const domains = [
       <li><Icon name="server" size={18} />{ja ? 'ローカルインフラでの実行' : 'Local infrastructure execution'}</li>
       <li class="target-aws"><Icon name="file" size={18} />{ja ? '将来：CloudFormationでAWSに展開' : 'Future: deploy to AWS through CloudFormation'}</li>
     </ul>
-    <figcaption>{ja ? '管理・制御、機能領域、実行先の順に示した、完成時の構成案。' : 'Planned architecture, from management and control to platform capabilities and execution targets.'}</figcaption>
+    <figcaption>{ja ? '管理・制御、機能領域、実行先の順に示した構成案。Version 2の領域は提案段階の技術を含みます。' : 'Planned architecture, from management and control to platform domains and execution targets. Version 2 domains include proposed technologies.'}</figcaption>
   </figure>
-  <p class="domain-link"><a class="inline-link" href="#system">{ja ? '現在の設計を見る' : 'Explore the current design'}</a> · <a class="inline-link" href="#development-progress">{ja ? '開発進捗を見る' : 'See development progress'}</a></p>
+  <p class="domain-link"><a class="inline-link" href="#system">{ja ? 'Version 1のコア構成を見る' : 'See the Version 1 core'}</a> · <a class="inline-link" href="#development-progress">{ja ? '開発進捗を見る' : 'See development progress'}</a></p>
 </article>

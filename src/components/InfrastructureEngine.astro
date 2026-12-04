@@ -34,7 +34,7 @@ const vpcChips = ['VPC', 'Subnets', 'Route tables', 'Internet Gateway', 'NAT Gat
         <p>{summary[locale]}</p>
         <ul class="technology-tags">
           {chips.map(technology => <li><BrandMark name={technology} size={17} /><span>{technology}{technology === 'Node.js' && <sup>®</sup>}</span></li>)}
-          {candidates?.map(technology => <li class="candidate"><BrandMark name={technology} size={17} />{technology}<span class="sr-only"> · {technologyStatuses['architectural-reference'][locale]}</span></li>)}
+          {candidates?.map(technology => <li class="candidate"><BrandMark name={technology} size={17} />{technology}<span class="sr-only"> · {technologyStatuses.proposed[locale]}</span></li>)}
         </ul>
         <details>
           <summary>{t.expand[locale]} <Icon name="chevron" size={16} /></summary>
@@ -99,7 +99,7 @@ const vpcChips = ['VPC', 'Subnets', 'Route tables', 'Internet Gateway', 'NAT Gat
           <ConsoleShot id="vpc-dashboard" locale={locale} frameLabel="CloudLab / VPC" anchorId="vpc-dashboard-shot" />
           <div class="shot-split-copy">
             <h4 class="engine-title" id="vpc-dashboard-heading">{ja ? 'VPCダッシュボード' : 'The VPC dashboard'}</h4>
-            <p>{ja ? "VPC、サブネット、経路、ゲートウェイ、セキュリティグループを一つの画面にまとめています。画面ではローカルの動作を模擬する仕組みとしてDockerネットワークとポート公開を説明し、管理リソースの件数を表示しています。" : "The dashboard brings VPCs, subnets, routes, gateways and security groups into one view. The console describes Docker networks and port publishing for local simulation. The dashboard shows the management view and resource counts."}</p>
+            <p>{ja ? "VPC、サブネット、ルートテーブル、ゲートウェイ、セキュリティグループなどのリソース数と状態を、一つの画面で確認できます。この画面はVPCリソースの管理ビューで、各リソースの設定は制御プレーンが保持します。" : "The dashboard shows the count and state of VPCs, subnets, route tables, gateways and security groups in one place. It is the management view for VPC resources, and the control plane holds each resource's configuration."}</p>
             <ul class="hero-tags">{vpcChips.map(chip => <li>{chip}</li>)}</ul>
             <p class="domain-link">{ja ? '仮想ネットワークのアーキテクチャ図は' : 'The virtual network architecture diagram is in '}<a class="inline-link" href="#network">{ja ? 'アーキテクチャ' : 'Architecture'}</a>{ja ? 'にあります。' : '.'}</p>
           </div>

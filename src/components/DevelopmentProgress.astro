@@ -1,15 +1,28 @@
 ---
-import { developmentStages, domains, progress } from '../content/development';
+import { developmentStages, domains, progress, milestoneDistribution as dist } from '../content/development';
 import type { Locale } from '../i18n';
 import Icon from './Icon.astro';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
+const segments = Array.from({ length: dist.total }, (_, index) => index < dist.reported ? 'reported' : index < dist.reported + dist.active ? 'active' : 'upcoming');
 ---
 <section id="development-progress" class="development-progress shell" aria-labelledby="development-progress-heading">
   <header class="section-heading">
     <h2 id="development-progress-heading">{progress.title[locale]}</h2>
-    <p class="section-description">{progress.method[locale]}</p>
+    <p class="section-description">{progress.method[locale]} <span class="progress-asof">{progress.asOf[locale]}</span></p>
   </header>
+  <figure class="milestone-strip" data-milestone-total={dist.total}>
+    <figcaption><strong>{dist.title[locale]}</strong></figcaption>
+    <div class="milestone-segments" role="img" aria-label={dist.summary[locale]}>
+      {segments.map(kind => <span data-segment={kind}></span>)}
+    </div>
+    <ul class="milestone-legend">
+      <li data-segment="reported"><span></span>{dist.legend.reported[locale]} · {dist.reported}</li>
+      <li data-segment="active"><span></span>{dist.legend.active[locale]} · {dist.active}</li>
+      <li data-segment="upcoming"><span></span>{dist.legend.upcoming[locale]} · {dist.total - dist.reported - dist.active}</li>
+    </ul>
+    <p class="milestone-caption">{dist.caption[locale]}</p>
+  </figure>
   <ul class="progress-grid">
     {domains.map(domain => <li data-progress-domain={domain.id} data-development-stage={domain.stage}>
       <span class="progress-stage" data-stage={domain.stage}>{developmentStages[domain.stage][locale]}</span>

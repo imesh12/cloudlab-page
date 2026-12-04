@@ -44,6 +44,15 @@ Public pages describe the project through its design and observed milestones. Th
 
 The dashboard selects a stage for each domain from the development history, prior roadmap or approved console evidence. An existing security and reliability roadmap stage supports the security workstream's “In development” label. The images workstream is labeled “Console workflow”, not boot support. There is no approved complete task inventory, so total, completed, in-progress and planned task counts are unavailable. Do not treat the number of dashboard domains or roadmap milestones as a task denominator. The portfolio version is independent of platform progress.
 
+## V1.4.0 architecture reference
+
+The architecture, service inventory and Version 1 / Version 2 framing come from the CloudLab technical architecture and roadmap record dated 2026-12-04. That record is internal and is not part of this repository. It states its own limits: it is based on historical evidence and the working tree was not inspected. The authoritative Stage 1 plan and progress tracker also live outside this repository.
+
+- `selected` marks the Version 1 architecture (QEMU/KVM, the Python network broker, namespaces, Netlink, bridges, TAP, veth, nftables, conntrack, QCOW2, cloud-init). It describes the chosen design. It is not release acceptance.
+- Earlier VM boot and SSH are described as demonstrated during earlier development. Do not present them as current operation until the Stage 1 acceptance evidence exists.
+- Version 2 backends (HAProxy, NGINX, FRRouting, strongSwan, OpenVPN, CoreDNS, dnsmasq, Prometheus, Loki, Grafana, OpenTelemetry, PostgreSQL, MySQL, Valkey) remain `proposed`.
+- Do not publish internal task identifiers, review findings or operational safety gates. Keep `milestoneDistribution` in `src/content/development.ts` as counts only. Update it from the authoritative tracker.
+
 ## Internal status model
 
 Per-resource evidence keys live in `src/content/status.ts`. The catalog and Infrastructure Engine preserve these keys for consistency checks. Public badges describe an established scope and omit unknown runtime stages. The labels below document the baseline terminology; the site uses development-oriented equivalents. The build fails if a service has no evidence entry, and `.playwright/v12-review.mjs` checks the key consistency and guards against unsupported promotion.
@@ -66,6 +75,8 @@ A resource can be recorded as a model while its runtime is pending verification.
 | `planned` | Planned / 開発予定 | Future work, including local-to-AWS export and deployment. |
 | `pending` (`pending-verification`) | Pending verification / 確認待ち | Needs source or runtime evidence before any implementation claim. |
 | `reference` (`architectural-reference`) | Reference / 関連技術 | Design context or a possible approach. |
+| `selected` | Selected design / 採用設計 | The mechanism chosen for the Version 1 design. Not release acceptance. |
+| `proposed` | Proposed / 構想段階 | A Version 2 candidate with scope and technology still open. |
 
 Technology-level keys (`recorded`, `partially-implemented`, `pending-verification`, `architectural-reference`, `planned`) are used by the Engine details, the AWS-concept tables and the guest catalog. They share the label table above.
 
