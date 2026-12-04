@@ -38,7 +38,7 @@ const heroAvailable = Boolean(hero?.available);
             <div class="console-bar"><span class="window-lights"><i></i><i></i><i></i></span><b>CloudLab / Console</b><span class="console-local">LOCAL</span></div>
             <a class="screenshot-link" data-screenshot href={urlFor(`screenshots/${hero.filename}`)} data-title={hero.title[locale]}>
               <img src={urlFor(`screenshots/${hero.filename}`)} alt={hero.alt?.[locale] ?? hero.description[locale]} loading="eager" decoding="async" width="1903" height="895" />
-              <span class="expand-icon"><Icon name="expand" size={16} /></span>
+              <span class="expand-icon" aria-hidden="true"><Icon name="expand" size={16} /><span class="expand-label">{ja ? '拡大' : 'Expand'}</span></span>
             </a>
           </div>
           <svg class="hero-wires" viewBox="0 0 600 65" preserveAspectRatio="none">

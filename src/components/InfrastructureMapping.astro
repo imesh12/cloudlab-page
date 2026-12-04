@@ -4,13 +4,14 @@ import { technologyStatuses } from '../content/status';
 import { serviceAnchor } from '../content/services';
 import type { Locale } from '../i18n';
 import BrandMark from './BrandMark.astro';
+import Icon from './Icon.astro';
 
 interface Props { locale: Locale; domain: EngineDomain; }
 const { locale, domain } = Astro.props;
 const rows = mappings.filter(row => mappingDomain[row.concept.en] === domain);
 ---
 {rows.length > 0 && <details class="comparison infrastructure-mapping domain-mapping" data-domain={domain}>
-  <summary><strong>{t.mapping[locale]}</strong></summary>
+  <summary><strong>{t.mapping[locale]}</strong><Icon name="chevron" size={17} /></summary>
   <div class="table-wrap">
     <table>
       <caption class="sr-only">{t.mapping[locale]}</caption>

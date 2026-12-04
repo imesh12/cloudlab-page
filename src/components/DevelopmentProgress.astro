@@ -1,6 +1,7 @@
 ---
 import { developmentStages, domains, progress, milestoneDistribution as dist } from '../content/development';
 import type { Locale } from '../i18n';
+import { nav } from '../content/project';
 import Icon from './Icon.astro';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
@@ -8,6 +9,7 @@ const segments = Array.from({ length: dist.total }, (_, index) => index < dist.r
 ---
 <section id="development-progress" class="development-progress shell" aria-labelledby="development-progress-heading">
   <header class="section-heading">
+    <p class="eyebrow"><span class="section-dash"></span>{nav.find(([id]) => id === 'roadmap')?.[1][locale]}</p>
     <h2 id="development-progress-heading">{progress.title[locale]}</h2>
     <p class="section-description">{progress.method[locale]} <span class="progress-asof">{progress.asOf[locale]}</span></p>
   </header>

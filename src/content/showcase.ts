@@ -7,7 +7,21 @@ export interface Screenshot {
   description: ReturnType<typeof bi>;
   available: boolean;
   alt?: ReturnType<typeof bi>;
+  /** Intrinsic pixel size of the shipped WebP, so the <img> reserves its real aspect ratio before it loads. */
+  width: number;
+  height: number;
 }
+
+// Intrinsic dimensions of public/screenshots/*.webp (read from the files; update if an image is replaced).
+const dimensions: Record<string, readonly [number, number]> = {
+  'console-services': [1903, 895],
+  'ec2-ami-catalog': [1908, 714],
+  'ec2-create-key-pair': [1914, 835],
+  'ec2-key-pairs': [1904, 889],
+  'ec2-launch-configuration': [1907, 897],
+  'ec2-launch-instance': [1906, 875],
+  'vpc-dashboard': [1878, 829],
+};
 
 const slots = [
   ['console-services', 'Services catalog', 'サービスカタログ', 'The console service menu groups entry points for infrastructure workflows in one place.', 'コンソールのサービスメニューから、複数のインフラ機能の管理画面へ移動できます。'],
@@ -44,6 +58,7 @@ const approvedScreenshots = new Set<string>([
 
 export const screenshots: Screenshot[] = slots.map(([id, en, ja, descEn, descJa]) => ({
   id, filename: `${id}.webp`, title: bi(en, ja), description: bi(descEn, descJa), available: approvedScreenshots.has(id),
+  width: dimensions[id]?.[0] ?? 1920, height: dimensions[id]?.[1] ?? 840,
 }));
 
 // Cards are rendered only for approved entries whose image file exists in public/screenshots/.

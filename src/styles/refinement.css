@@ -1,0 +1,150 @@
+/* v1.4.0 R3 refinement: shared design-system layer. Loaded last.
+   Tokens live in tokens.css (spacing scale, card padding/gap, reading measure, type floor, display tracking).
+   This file applies them across components and holds the layout rules that the earlier layered stylesheets
+   (global / infrastructure / presentation / consolidation / development) did not provide. Each block cites the R2 finding it resolves. */
+
+/* ---- Section rhythm and reading measure (R2 P2-1, P2-5) ---- */
+.engine-domain { margin-top: var(--block-gap); padding-top: var(--space-6); }
+.engine-index + .engine-domain { margin-top: var(--space-5); padding-top: var(--space-3); }
+.engine-domain .engine-detail:not(.engine-detail-linux), .engine-domain .engine-detail { margin-top: var(--space-6); }
+.engine-detail:not(.engine-detail-linux) { margin-top: var(--block-gap); padding-top: var(--space-5); }
+.vision { margin-top: var(--block-gap); }
+.comparison { margin-top: var(--block-gap); }
+.comparison.compare-view, .comparison.domain-mapping { margin-top: var(--space-5); }
+.architecture-stack { gap: var(--card-gap); }
+.guest-catalog { margin-top: var(--space-6); }
+.stack-details { margin-top: var(--space-5); }
+.development-progress { margin-bottom: var(--block-gap); }
+:is(.engine-status-note, .engine-note, .guest-intro, .status-axes-note, .release-note, .group-note, .catalog-scope-note, .interview-summary p, .architecture-card > header > p, .engine-detail > header > p, .shot-split-copy p, .family-image) {
+  max-width: var(--measure);
+}
+
+/* ---- One card layout: padding, gap, radius (R2 P2-3) ---- */
+.architecture-card, .vision, .quality, .profile { padding: var(--card-pad-lg); }
+.responsibility-card, .guest-card, .capability, .tech-card, .progress-grid li, .release-roadmap article, .status-legend, .evidence-note { padding: var(--card-pad); }
+.guest-catalog .guest-card { padding: var(--space-3) var(--space-4); }
+.responsibility-grid, .guest-grid, .format-grid, .provisioning-grid, .image-comparison-grid, .progress-grid, .release-roadmap, .capability-grid, .tech-grid,
+.route-grid, .shot-pair, .core-map > ul.core-paths, .core-tiers { gap: var(--card-gap); }
+.shot-split { gap: var(--card-gap); }
+.architecture-card .architecture-grid { gap: var(--card-gap); }
+.case-grid, .case-column { gap: var(--space-2); }
+
+/* ---- P1-2: domain mapping disclosures use the shared disclosure-card treatment ---- */
+.domain-mapping { border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-surface); }
+.domain-mapping > summary > strong { margin-right: auto; }
+.domain-mapping[open] > summary > svg { transform: rotate(180deg); }
+.domain-mapping .table-wrap { margin: 0 var(--space-3) var(--space-3); }
+
+/* ---- P1-3: screenshot frames reserve their real aspect ratio (no layout shift), pairs end on one baseline ---- */
+.shot-frame .screenshot-link { aspect-ratio: auto; background: #0b1626; }
+.shot-frame .screenshot-link img { height: auto; }
+.shot-pair { align-items: stretch; }
+.shot-pair > div { display: flex; flex-direction: column; min-width: 0; }
+.shot-pair > div > .shot-frame { flex: 1; display: flex; flex-direction: column; }
+.shot-pair > div > .shot-frame > .screenshot-link { flex: 1; display: flex; align-items: center; }
+.shot-pair > div > .shot-frame figcaption { margin-top: auto; }
+.expand-icon, .shot-frame .expand-icon { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px 5px 7px; color: #d1dceb; font-size: var(--text-label); font-weight: 650; line-height: 1.2; }
+
+/* ---- P1-1 / P1-4: diagrams ---- */
+:lang(ja) .diagram .diagram-meta, :lang(ja) .diagram .diagram-mono { font-family: var(--font-mono-ja); letter-spacing: 0; }
+:lang(ja) .diagram text { letter-spacing: 0; }
+.dependency { max-width: none; }
+.dependency .diagram-lifecycle.diagram-wide { max-width: 640px; margin-inline: auto; }
+.architecture-card .architecture-grid { align-items: stretch; }
+.architecture-side { display: grid; align-content: start; gap: var(--card-gap); min-width: 0; }
+.architecture-side .route-grid { margin-top: 0; grid-template-columns: 1fr; }
+.architecture-side .security-rules { margin-top: 0; max-width: none; }
+.blueprint > figcaption { margin-top: auto; }
+.blueprint { display: flex; flex-direction: column; }
+.blueprint > .diagram { flex: 0 0 auto; }
+.architecture-grid > .blueprint > .diagram:not(.diagram-compact) { margin-block: auto; }
+.core-paths + *, .architecture-grid > .blueprint > .diagram-legend { margin-top: var(--space-2); }
+
+/* ---- P2-2: column counts chosen from item count; no orphans ---- */
+.objective-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-5); }
+.vision-flow li { display: flex; flex-direction: column; justify-content: center; min-height: 3.5rem; }
+.progress-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.progress-grid li:last-child { grid-column: auto; }
+.tech-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.core-map > ul.core-paths { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 1025px) {
+  .responsibility-grid:has(> .responsibility-card:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .responsibility-grid:has(> .responsibility-card:nth-child(3):last-child) .responsibility-card:last-child { grid-column: auto; display: flex; flex-direction: column; }
+}
+@media (min-width: 851px) and (max-width: 1024px) {
+  .responsibility-grid:has(> .responsibility-card:nth-child(3):last-child) .responsibility-card:last-child { grid-column: 1 / -1; }
+}
+@media (min-width: 781px) {
+  /* Contact links sit directly under the developer heading instead of in a detached bottom row. */
+  .profile { grid-template-rows: auto 1fr; }
+  .profile > div:first-child { grid-column: 1; grid-row: 1; }
+  .profile > dl { grid-column: 2; grid-row: 1 / span 2; }
+  .profile > ul { grid-column: 1; grid-row: 2; align-self: start; }
+  .overview-grid { align-items: start; }
+  .overview-grid > :first-child { position: sticky; top: calc(var(--header-height) + var(--space-5)); }
+}
+/* Diagram + side panels: two columns only where the diagram stays at least ~690px wide; below that the panels sit under it. */
+@media (max-width: 1179px) {
+  .architecture-card .architecture-grid { grid-template-columns: minmax(0, 1fr); }
+  .architecture-grid > .blueprint > .diagram:not(.diagram-compact) { max-width: 720px; margin-inline: auto; }
+  .architecture-side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@media (max-width: 720px) { .architecture-side { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1099px) { .core-map > ul.core-paths { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1024px) { .tech-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .progress-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .tech-grid, .core-map > ul.core-paths { grid-template-columns: minmax(0, 1fr); }
+  .objective-list { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}
+
+/* ---- P2-7: engineering cases are two independent stacks ---- */
+.case-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-count: auto; align-items: start; }
+.case-column { display: grid; align-content: start; min-width: 0; }
+.case-grid > details { break-inside: auto; margin-bottom: 0; }
+@media (max-width: 780px) { .case-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- P3: typography ---- */
+/* break-word only on headings/summary titles; body text keeps `anywhere` so long tokens cannot widen grid/flex tracks. */
+:lang(ja) :is(summary strong, h2, h3, h4, h5, h6) { overflow-wrap: break-word; }
+:lang(ja) .hero-description, :lang(ja) .hero-role { text-wrap: balance; max-width: 34em; }
+@media (max-width: 365px) {
+  .architecture-card h3, .engine-title, .domain-header h3 { font-size: 1.2rem; }
+  .section-heading h2, .profile h2 { font-size: 1.6rem; }
+}
+@media (max-width: 480px) {
+  .architecture-card { padding-inline: var(--space-2); }
+  .architecture-card > header { padding-inline: var(--space-2); }
+}
+
+/* ---- Touch targets (R2 P3-9) ---- */
+@media (max-width: 780px) {
+  .engine-index a, .filter-list button, .interview-nav a, .guest-category-nav a { min-height: 44px; }
+  .mobile-menu nav a { min-height: 44px; }
+}
+
+/* ---- Text floor (R2 P3-8): nothing renders below 12px ---- */
+.schematic-label, .console-bar, .shot-frame-bar, .console-local, .hero-nodes small, .vision-flow small, .shot-step .milestone, .console-title span,
+.status-slot > small, .scope-grid small, .diagram-legend { font-size: var(--text-label); }
+@media (max-width: 560px) {
+  .eyebrow, .scope-grid small, .cell-label { font-size: var(--text-label); }
+}
+sup { font-size: var(--text-label); line-height: 0; }
+
+/* ---- Diagram legibility at the narrowest and mid widths (R2 P1-4): effective text >= 12px ---- */
+@media (max-width: 365px) {
+  .shell { width: calc(100% - 1.5rem); }
+  .architecture-card { padding-inline: 0; }
+  .architecture-card > header { padding-inline: var(--space-3); }
+  .blueprint, .engine-blueprint { padding: 2px; }
+  .diagram-compact .diagram-meta, .diagram-compact .diagram-mono, .diagram-compact .compact-runtime-label { font-size: 13.6px; }
+  .diagram-compact text { font-size: 16px; }
+}
+@media (min-width: 851px) and (max-width: 1180px) {
+  .engine-blueprint .engine-diagram-wide text.diagram-meta { font-size: 14.5px; }
+}
+@media (max-width: 365px) {
+  /* At the narrowest width a long katakana heading must be allowed to wrap anywhere rather than widen its flex header. */
+  :lang(ja) :is(summary strong, h2, h3, h4, h5, h6) { overflow-wrap: anywhere; }
+}
+@media (max-width: 365px) { .engine-blueprint .engine-diagram-compact text.diagram-meta { font-size: 13.8px; } }

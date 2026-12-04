@@ -8,6 +8,7 @@
   --color-accent: #ffad50;
   --color-cool: #8ebfff;
   --font-sans: "Inter", "Segoe UI", "Noto Sans JP", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  --font-mono-ja: "IBM Plex Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
   --font-mono: "IBM Plex Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
 }
 
@@ -16,4 +17,19 @@
   --header-height: 70px;
   --page-width: 1330px;
   --radius: 12px;
+
+  /* R3 design tokens: one spacing scale, one card layout, one reading measure, one type ramp. */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+  --section-pad: clamp(56px, 6.4vw, 96px);        /* section top/bottom padding */
+  --heading-gap: clamp(24px, 2.4vw, 32px);        /* section heading -> content */
+  --block-gap: clamp(32px, 3.4vw, 48px);          /* between sub-blocks inside a section */
+  --card-gap: clamp(12px, 1.4vw, 20px);           /* grid gap between sibling cards */
+  --card-pad: clamp(16px, 1.7vw, 24px);           /* internal padding, standard card */
+  --card-pad-lg: clamp(16px, 2.3vw, 32px);        /* internal padding, container card */
+  --measure: 44rem;                               /* running-text width, both languages */
+  --text-label: .75rem;                           /* 12px: smallest permitted text */
+  --text-caption: .8125rem;                       /* 13px */
+  --text-body-sm: .9375rem;                       /* 15px */
+  --track-display: -.035em;                       /* EN display tracking (JA overrides to -.03em/-.015em) */
 }

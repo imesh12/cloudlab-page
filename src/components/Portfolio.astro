@@ -21,6 +21,10 @@ interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const ja = locale === 'ja';
 const sectionLabel = Object.fromEntries(nav.map(([id, name]) => [id, name[locale]]));
+// Two independent stacks (not CSS columns or grid rows): opening a case moves only the cases below it in its own
+// column, never reflows items across columns and never leaves a blank grid cell beside the opened case.
+const caseSplit = Math.ceil(cases.length / 2);
+const caseColumns = [cases.slice(0, caseSplit), cases.slice(caseSplit)];
 const scope = [
   ['server', ja ? 'ローカル仮想化' : 'Local virtualization', 'QEMU/KVM · Docker', '#engine-compute'],
   ['network', ja ? '仮想ネットワーク' : 'Virtual networking', 'Namespaces · nftables', '#network'],
@@ -80,8 +84,9 @@ const scope = [
 
     <section class="section shell" id="engineering" aria-labelledby="engineering-heading">
       <SectionHeading id="engineering-heading" label={sectionLabel.engineering} title={ja ? '技術課題と設計判断' : 'Engineering case studies'} description={ja ? 'リソース設計、仮想マシンの制御、経路検証、運用状態を守るための判断。' : 'Decisions behind resource modeling, VM control, path evaluation and protecting operational state.'} />
-      <div class="case-grid disclosure-list">
-        {cases.map((study, index) => <details open={index === 0}>
+      <div class="case-grid">
+        {caseColumns.map(column => <div class="case-column disclosure-list">
+        {column.map(study => <details>
           <summary><Icon name="braces" size={20} /><strong>{study.title[locale]}</strong><Icon name="chevron" size={17} /></summary>
           <dl class="case-content">
             <div><dt>{ja ? '課題' : 'Problem'}</dt><dd>{study.problem[locale]}</dd></div>
@@ -91,6 +96,7 @@ const scope = [
             <div><dt>{ja ? '開発の到達点と次の取り組み' : 'Development outcome and next step'}</dt><dd>{study.outcome[locale]}</dd></div>
           </dl>
         </details>)}
+        </div>)}
       </div>
       <section class="quality" aria-labelledby="quality-heading">
         <div><h3 id="quality-heading">{ja ? '開発と品質管理' : 'Development and quality assurance'}</h3><p>{quality.lead[locale]}</p></div>

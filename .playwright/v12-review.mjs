@@ -160,7 +160,7 @@ try {
       assert.equal(model.legendDefinitions, 9);
       assert.deepEqual(model.logos, ['AlmaLinux OS', 'Debian', 'Git', 'Linux', 'QEMU']);
       assert.deepEqual(model.oldSections, [], 'removed sections must not reappear');
-      assert.equal(model.diagrams, 12, 'seven SVG diagrams; five have a compact variant');
+      assert.equal(model.diagrams, 14, 'seven SVG diagrams; each has a compact variant (R3 added compact security and lifecycle)');
 
       // One source of truth: the catalog's runtime chip equals the Engine table status; no unexpected promotions.
       const byName = Object.fromEntries(model.services.map(s => [s.name, s]));

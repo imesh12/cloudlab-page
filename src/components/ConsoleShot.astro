@@ -26,8 +26,8 @@ const available = Boolean(shot?.available);
       </div>
     )}
     <a class="screenshot-link" data-screenshot href={urlFor(`screenshots/${shot.filename}`)} data-title={shot.title[locale]}>
-      <img src={urlFor(`screenshots/${shot.filename}`)} alt={shot.alt?.[locale] ?? shot.description[locale]} loading={eager ? 'eager' : 'lazy'} decoding="async" />
-      <span class="expand-icon"><Icon name="expand" size={16} /></span>
+      <img src={urlFor(`screenshots/${shot.filename}`)} alt={shot.alt?.[locale] ?? shot.description[locale]} loading={eager ? 'eager' : 'lazy'} decoding="async" width={shot.width} height={shot.height} />
+      <span class="expand-icon" aria-hidden="true"><Icon name="expand" size={16} /><span class="expand-label">{locale === 'ja' ? '拡大' : 'Expand'}</span></span>
     </a>
     <figcaption><strong>{shot.title[locale]}</strong><p>{shot.description[locale]}</p></figcaption>
   </figure>
